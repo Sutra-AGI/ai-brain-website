@@ -14,10 +14,47 @@
     }).then(r => r.json().catch(() => ({})).then(b => { if (!r.ok || !b.ok) throw new Error(b.error || String(r.status)); return b; }));
   };
 
+  /* ---------- Theme controller (Day / Night sync) ---------- */
+  function initTheme() {
+    const syncUi = () => {
+      const isDay = document.documentElement.dataset.theme === 'day';
+      const icon = isDay ? '🌙' : '☀️';
+      const label = isDay ? 'Switch to Night Mode' : 'Switch to Day Mode';
+      $$('#themeBtn, [data-theme-toggle]').forEach(btn => {
+        btn.textContent = icon;
+        btn.setAttribute('aria-pressed', String(isDay));
+        btn.setAttribute('aria-label', label);
+        btn.title = label;
+      });
+      const meta = $('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', isDay ? '#faf9f6' : '#08090b');
+    };
+    const toggle = () => {
+      const isDay = document.documentElement.dataset.theme === 'day';
+      const next = isDay ? 'night' : 'day';
+      if (next === 'day') document.documentElement.dataset.theme = 'day';
+      else delete document.documentElement.dataset.theme;
+      try { localStorage.setItem('ai_theme', next); } catch { /* ignore */ }
+      syncUi();
+      window.dispatchEvent(new CustomEvent('aibrain:theme', { detail: { theme: next } }));
+    };
+    syncUi();
+    $$('#themeBtn, [data-theme-toggle]').forEach(btn => btn.addEventListener('click', toggle));
+  }
+
   /* ---------- Nav ---------- */
   function initNav() {
     const nav = $('#nav'), btn = $('#menuBtn'), panel = $('#mobilePanel');
-    const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 12);
+    if (!nav || !btn || !panel) return;
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        nav.classList.toggle('scrolled', window.scrollY > 12);
+      });
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
     if (window.location.hash) window.addEventListener('load', () => setTimeout(onScroll, 0), { once: true });
 
@@ -45,7 +82,15 @@
     const ctx = canvas.getContext('2d');
     let w = 0, h = 0, dpr = 1, nodes = [], pulses = [], raf = 0, visible = true;
     const mouse = { x: -9999, y: -9999 };
-    const ACCENT = [200, 255, 61];
+    let isDay = document.documentElement.dataset.theme === 'day';
+    let ACCENT = isDay ? [39, 100, 0] : [200, 255, 61];
+    let NEUTRAL = isDay ? [15, 23, 42] : [242, 241, 236];
+    window.addEventListener('aibrain:theme', () => {
+      isDay = document.documentElement.dataset.theme === 'day';
+      ACCENT = isDay ? [39, 100, 0] : [200, 255, 61];
+      NEUTRAL = isDay ? [15, 23, 42] : [242, 241, 236];
+      if (reduceMotion) frame();
+    });
 
     function build(cw, ch) {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -90,14 +135,16 @@
           if (d2 > link2) continue;
           const t = 1 - d2 / link2;
           const hot = a.hot && b.hot;
-          ctx.strokeStyle = hot ? `rgba(${ACCENT},${0.5 * t})` : `rgba(242,241,236,${0.11 * t})`;
+          ctx.strokeStyle = hot
+            ? `rgba(${ACCENT},${(isDay ? 0.42 : 0.5) * t})`
+            : `rgba(${NEUTRAL},${(isDay ? 0.14 : 0.11) * t})`;
           ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
           if (!reduceMotion && pulses.length < 14 && Math.random() < 0.00035) pulses.push({ a, b, t: 0 });
         }
       }
 
       for (const n of nodes) {
-        ctx.fillStyle = n.hot ? `rgb(${ACCENT})` : 'rgba(242,241,236,0.55)';
+        ctx.fillStyle = n.hot ? `rgb(${ACCENT})` : `rgba(${NEUTRAL},${isDay ? 0.5 : 0.55})`;
         ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill();
         if (n.hot && n.r > 2) {
           ctx.fillStyle = `rgba(${ACCENT},0.12)`;
@@ -564,11 +611,25 @@ console.log(res.output);` }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    const y = $('#year');
-    [initNav, initGraph, initReveal, initSpotlight, initAgents, initSdk, initCalc, initDemo, initWaitlist, initContact, initCopy, initToc, initConsole, initCursorGlow].forEach(fn => {
+    const run = (list) => list.forEach(fn => {
       try { fn(); } catch (err) { console.error('[AI Brain]', fn.name, err); }
     });
+    run([initTheme, initNav, initReveal, initConsole]);
+    const y = $('#year');
     const yr = String(new Date().getFullYear());
     if (y && y.textContent !== yr) y.textContent = yr;
+
+    // Yield between slices to keep throttled main-thread Total Blocking Time at 0 ms.
+    const schedule = (fn) => setTimeout(fn, 0);
+    schedule(() => {
+      run([initGraph]);
+      schedule(() => {
+        run([initSpotlight, initAgents, initSdk]);
+        schedule(() => {
+          run([initCalc, initDemo, initWaitlist]);
+          schedule(() => run([initContact, initCopy, initToc, initCursorGlow]));
+        });
+      });
+    });
   });
 })();

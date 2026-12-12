@@ -5,18 +5,19 @@
   var pageLoadTime = Date.now();
   var currentCurrency = 'USD';
   var selectedTier = '50k';
-  var STORAGE_KEY = 'aibrain_invest_slots_v1';
   var SESS_STORAGE_KEY = 'aibrain_investor_session';
   var BANK_VERIFY_KEY = 'aibrain_investor_verified';
+  var WIRE_COORDS_CACHE_KEY = 'aibrain_wire_coords_v1';
 
   // Server-side slot synchronization engine (BUG-0002)
   function syncSlotsFromServer() {
-    fetch('/api/invest-slots')
+    fetch('/api/invest-slots', { cache: 'no-store' })
       .then(function (res) { return res.json(); })
       .then(function (data) {
         if (data && data.ok && data.slots) {
           for (var k in data.slots) {
             if (TIER_DATA[k]) {
+              if (typeof data.slots[k].total === 'number') TIER_DATA[k].totalSlots = data.slots[k].total;
               TIER_DATA[k].takenSlots = data.slots[k].taken;
               TIER_DATA[k].remainingSlots = data.slots[k].remaining;
               if (TIER_DATA[k].remainingSlots === 0) {
@@ -28,27 +29,89 @@
               }
             }
           }
-          saveSlotsStorage();
           renderTierSlots();
           updateTermSheetDynamicData();
         }
       })
       .catch(function (e) {
-        console.warn('Server slot sync unavailable, using local cache', e);
+        console.warn('Server slot sync unavailable', e);
       });
   }
 
-  // 2-Step Verified Bank Wire Coordinate Unmasking (BUG-0006)
+  function populateWireCoords(coords) {
+    if (!coords) return;
+    document.querySelectorAll('[data-wire-field]').forEach(function (el) {
+      var field = el.getAttribute('data-wire-field');
+      if (coords[field]) el.textContent = coords[field];
+    });
+    document.querySelectorAll('[data-wire-copy]').forEach(function (btn) {
+      var field = btn.getAttribute('data-wire-copy');
+      if (coords[field]) btn.setAttribute('data-copy', coords[field]);
+    });
+  }
+
+  // 2-Step Verified Bank Wire Coordinate Unmasking (BUG-0006 — fetched from /api/wire-coords)
   function initBankCoordinatesVerification() {
     var promptEl = document.getElementById('bankVerifyPrompt');
     var coordsBox = document.getElementById('intlWireBox') || document.getElementById('bankDetailsContent');
     var revealBtn = document.getElementById('btnRevealBankCoords');
-
-    if (!revealBtn) return;
+    var termsRevealBtn = document.getElementById('btnRevealTermsBankCoords');
+    var verifyMsg = document.getElementById('bankVerifyMsg');
 
     function showCoords() {
       if (promptEl) promptEl.style.display = 'none';
       if (coordsBox) coordsBox.style.display = 'block';
+    }
+
+    async function fetchAndUnlock(triggerBtn) {
+      if (triggerBtn) triggerBtn.disabled = true;
+      if (verifyMsg) {
+        verifyMsg.className = 'form-msg';
+        verifyMsg.textContent = '';
+      }
+      try {
+        var cachedRaw = sessionStorage.getItem(WIRE_COORDS_CACHE_KEY);
+        if (cachedRaw) {
+          var cached = JSON.parse(cachedRaw);
+          if (cached && cached.accountNumber) {
+            populateWireCoords(cached);
+            showCoords();
+            if (termsRevealBtn) termsRevealBtn.style.display = 'none';
+            return true;
+          }
+        }
+      } catch (e) {}
+
+      try {
+        var res = await fetch('/api/wire-coords', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            verified: true,
+            elapsed: Math.max(400, Date.now() - pageLoadTime),
+          }),
+          cache: 'no-store',
+        });
+        var body = await res.json().catch(function () { return {}; });
+        if (res.ok && body && body.ok && body.accountNumber) {
+          try {
+            sessionStorage.setItem(BANK_VERIFY_KEY, 'true');
+            sessionStorage.setItem(WIRE_COORDS_CACHE_KEY, JSON.stringify(body));
+          } catch (e) {}
+          populateWireCoords(body);
+          showCoords();
+          if (termsRevealBtn) termsRevealBtn.style.display = 'none';
+          return true;
+        }
+        throw new Error(body.error || 'verification_unavailable');
+      } catch (e) {
+        if (verifyMsg) {
+          verifyMsg.className = 'form-msg show err';
+          verifyMsg.textContent = 'Live wire verification endpoint unavailable in preview. Contact founder@aibrainstartup.com for verified coordinates.';
+        }
+        if (triggerBtn) triggerBtn.disabled = false;
+        return false;
+      }
     }
 
     var isVerified = false;
@@ -57,18 +120,20 @@
     } catch (e) {}
 
     if (isVerified) {
-      showCoords();
-    } else {
+      fetchAndUnlock(null);
+    } else if (revealBtn) {
       if (promptEl) promptEl.style.display = 'block';
       if (coordsBox) coordsBox.style.display = 'none';
     }
 
     if (revealBtn) {
       revealBtn.addEventListener('click', function () {
-        try {
-          sessionStorage.setItem(BANK_VERIFY_KEY, 'true');
-        } catch (e) {}
-        showCoords();
+        fetchAndUnlock(revealBtn);
+      });
+    }
+    if (termsRevealBtn) {
+      termsRevealBtn.addEventListener('click', function () {
+        fetchAndUnlock(termsRevealBtn);
       });
     }
   }
@@ -149,40 +214,11 @@
     console.warn('URLSearchParams/sessionStorage check failed', e);
   }
 
-  // Local storage persistence for verified slot allocation
-  function initSlotsStorage() {
+  // Remove any legacy local slot mutation cache so server ledger stays authoritative
+  function clearLegacySlotsStorage() {
     try {
-      var saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        var parsed = JSON.parse(saved);
-        for (var k in parsed) {
-          if (TIER_DATA[k] && typeof parsed[k] === 'number') {
-            TIER_DATA[k].takenSlots = parsed[k];
-            TIER_DATA[k].remainingSlots = Math.max(0, TIER_DATA[k].totalSlots - parsed[k]);
-            if (TIER_DATA[k].remainingSlots === 0) {
-              TIER_DATA[k].statusBadge = '🔒 100% ALLOCATED & LOCKED';
-              TIER_DATA[k].locked = true;
-            } else {
-              TIER_DATA[k].statusBadge = '🟢 ' + TIER_DATA[k].totalSlots + ' Slots Total · ' + TIER_DATA[k].remainingSlots + ' Available';
-            }
-          }
-        }
-      }
-    } catch (e) {
-      console.warn('LocalStorage unavailable for slots', e);
-    }
-  }
-
-  function saveSlotsStorage() {
-    try {
-      var toSave = {};
-      for (var k in TIER_DATA) {
-        toSave[k] = TIER_DATA[k].takenSlots;
-      }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
-    } catch (e) {
-      console.warn('Failed to save slots to localStorage', e);
-    }
+      localStorage.removeItem('aibrain_invest_slots_v1');
+    } catch (e) {}
   }
 
   // Real-time Date Engine: Always formats current execution date dynamically (e.g. "23 November 2026")
@@ -625,19 +661,8 @@
               refCode.textContent = 'ALLOC-' + data.id.slice(0, 8).toUpperCase();
             }
           }
-          // Real-time slot reservation upon successful UTR registration
-          if (TIER_DATA[selectedTier] && TIER_DATA[selectedTier].remainingSlots > 0) {
-            TIER_DATA[selectedTier].takenSlots += 1;
-            TIER_DATA[selectedTier].remainingSlots -= 1;
-            if (TIER_DATA[selectedTier].remainingSlots === 0) {
-              TIER_DATA[selectedTier].statusBadge = '🔒 100% ALLOCATED & LOCKED';
-            } else {
-              TIER_DATA[selectedTier].statusBadge = '🟢 ' + TIER_DATA[selectedTier].totalSlots + ' Slots Total · ' + TIER_DATA[selectedTier].remainingSlots + ' Available';
-            }
-            saveSlotsStorage();
-            renderTierSlots();
-            updateTermSheetDynamicData();
-          }
+          // Sync authoritative server state (public submissions stay pending_verification until founder confirms UTR)
+          syncSlotsFromServer();
         } else {
           if (formStatus) {
             formStatus.textContent = 'Error: ' + (data.error || 'Failed to submit. Please check details.');
@@ -787,8 +812,37 @@
     }
   }
 
+  function initPortalTheme() {
+    var syncUi = function () {
+      var isDay = document.documentElement.dataset.theme === 'day';
+      var icon = isDay ? '🌙' : '☀️';
+      var label = isDay ? 'Switch to Night Mode' : 'Switch to Day Mode';
+      document.querySelectorAll('#themeBtn, [data-theme-toggle]').forEach(function (btn) {
+        btn.textContent = icon;
+        btn.setAttribute('aria-pressed', isDay ? 'true' : 'false');
+        btn.setAttribute('aria-label', label);
+        btn.title = label;
+      });
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', isDay ? '#faf9f6' : '#0b0d0e');
+    };
+    var toggle = function () {
+      var isDay = document.documentElement.dataset.theme === 'day';
+      var next = isDay ? 'night' : 'day';
+      if (next === 'day') document.documentElement.dataset.theme = 'day';
+      else delete document.documentElement.dataset.theme;
+      try { localStorage.setItem('ai_theme', next); } catch (e) {}
+      syncUi();
+    };
+    syncUi();
+    document.querySelectorAll('#themeBtn, [data-theme-toggle]').forEach(function (btn) {
+      btn.addEventListener('click', toggle);
+    });
+  }
+
   // Initialize: Load persistent allocations, render slots, format real-time dates, bind print hook & reveal observer
-  initSlotsStorage();
+  initPortalTheme();
+  clearLegacySlotsStorage();
   prefillFormFromSession();
   renderTierSlots();
   updateWireSummary();

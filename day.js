@@ -390,7 +390,219 @@
     });
   }
 
-  /* ---------- Init ---------- */
+  /* ---------- Interactive Agents Switcher ---------- */
+  const AGENTS = [
+    { id: 'research', name: 'Research Agent', tag: 'Deep-scan investigator',
+      desc: 'Searches literature, synthesises datasets and writes structured executive reports.',
+      features: ['Paper discovery & citation extraction', 'Multi-document cross-referencing', 'Live web & database crawling'],
+      file: 'research_agent.sh',
+      log: [['k', '$ aibrain run research --mode=deep_scan'], ['s', '> recalling 214 related memories…'], ['c', '[+] 38 papers analysed'], ['c', '[+] 112 entity nodes linked to graph'], ['ok', '✓ executive synthesis ready (2.4s)']] },
+    { id: 'coding', name: 'Coding Agent', tag: 'Software synthesis',
+      desc: 'Refactors multi-file codebases, writes tests and keeps lint clean — with memory of every prior change.',
+      features: ['Codebase-wide awareness', 'Unit test generation & execution', 'Static analysis compliance'],
+      file: 'coding_agent.sh',
+      log: [['k', '$ aibrain run coding --task="refactor graph storage"'], ['s', '> loading project memory: 1,284 commits'], ['c', '[+] interfaces standardised'], ['c', '[+] 146 tests passed'], ['ok', '✓ build verified, 0 lint errors']] },
+    { id: 'strategy', name: 'Strategy Agent', tag: 'Tactical risk advisor',
+      desc: 'Models scenarios, drafts OKRs and assesses operational risk against everything the org already knows.',
+      features: ['Scenario modelling & risk matrix', 'Milestone & priority tracking', 'Competitive intelligence'],
+      file: 'strategy_agent.sh',
+      log: [['k', '$ aibrain run strategy --target="infra scaling"'], ['s', '> recalling Q1–Q3 decisions…'], ['c', '[+] allocation model computed'], ['c', '[+] ROI projection: 3 scenarios'], ['ok', '✓ roadmap generated']] },
+    { id: 'knowledge', name: 'Knowledge Agent', tag: 'Hypergraph sync',
+      desc: 'Indexes concepts in real time, disambiguates entities and links unstructured data into the graph.',
+      features: ['Semantic indexing & embeddings', 'Schema alignment & graph expansion', 'Sub-second relational lookup'],
+      file: 'knowledge_agent.sh',
+      log: [['k', '$ aibrain run knowledge --action=sync'], ['s', '> embedding 3,920 new points…'], ['c', '[+] 41 entities merged'], ['c', '[+] clustering complete'], ['ok', '✓ knowledge mesh synchronised']] },
+    { id: 'automation', name: 'Automation Agent', tag: 'CI/CD & cloud triggers',
+      desc: 'Connects webhooks, triggers pipelines and monitors cloud health around the clock.',
+      features: ['Event-driven pipelines', 'Self-healing monitoring', 'Cloud trigger management'],
+      file: 'automation_agent.sh',
+      log: [['k', '$ aibrain run automation --pipeline=prod_deploy'], ['s', '> running pre-flight checks…'], ['c', '[+] SSL valid · CDN cache primed'], ['c', '[+] 0 regressions vs last deploy'], ['ok', '✓ pipeline completed']] }
+  ];
+
+  function initAgents() {
+    const list = $('#agentList');
+    if (!list) return;
+    let typer = 0;
+    const btns = $$('.agent-btn', list);
+    function show(i, instant) {
+      const a = AGENTS[i];
+      if (!a) return;
+      btns.forEach((b, j) => { b.setAttribute('aria-selected', String(i === j)); b.tabIndex = i === j ? 0 : -1; });
+      $('#agentPanel').setAttribute('aria-labelledby', `tab-${a.id}`);
+      $('#agentName').textContent = a.name;
+      $('#agentDesc').textContent = a.desc;
+      $('#agentFeatures').innerHTML = a.features.map(f => `<li>${f}</li>`).join('');
+      $('#agentFile').textContent = a.file;
+      const pre = $('#agentTerm');
+      clearTimeout(typer);
+      const render = n => a.log.slice(0, n).map(([c, t]) => `<span class="t-${c}">${t}</span>`).join('\n');
+      if (reduceMotion || instant) { pre.innerHTML = render(a.log.length) + ' <span class="caret"></span>'; return; }
+      let n = 0;
+      const step = () => {
+        pre.innerHTML = render(n) + (n < a.log.length ? '\n<span class="caret"></span>' : ' <span class="caret"></span>');
+        if (n++ < a.log.length) typer = setTimeout(step, n === 1 ? 150 : 420);
+      };
+      step();
+    }
+    list.addEventListener('click', e => { const b = e.target.closest('.agent-btn'); if (b) show(+b.dataset.i); });
+    list.addEventListener('keydown', e => {
+      const cur = btns.findIndex(b => b.getAttribute('aria-selected') === 'true');
+      const dir = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      if (!dir) return;
+      e.preventDefault();
+      const next = (cur + dir + btns.length) % btns.length;
+      show(next); btns[next].focus();
+    });
+    show(0, true);
+  }
+
+  /* ---------- SDK Language Tabs + Copy ---------- */
+  const SDK = {
+    py: `# Pre-release API preview (package not published yet)\nimport aibrainstartup\n\nclient = aibrainstartup.Client(api_key="sk_live_...")\n\n# Recall long-term context for this user\nctx = client.memory.recall(user_id="usr_42", query="current sprint")\n\n# Run an agent that remembers\nres = client.agents.run(\n    agent="coding",\n    prompt="Fix the flaky test",\n    context=ctx,\n)\nprint(res.output)`,
+    ts: `// Pre-release API preview (package not published yet)\nimport { AIBrain } from "@aibrainstartup/sdk";\n\nconst brain = new AIBrain({ apiKey: process.env.AIBRAIN_KEY });\n\n// Recall long-term context for this user\nconst ctx = await brain.memory.recall({\n  userId: "usr_42",\n  query: "current sprint",\n});\n\n// Run an agent that remembers\nconst res = await brain.agents.run({\n  agent: "coding",\n  prompt: "Fix the flaky test",\n  context: ctx,\n});\nconsole.log(res.output);`
+  };
+  const escHtml = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function initSdk() {
+    const pre = $('#sdkCode');
+    if (!pre) return;
+    let lang = 'py';
+    const render = () => {
+      pre.innerHTML = escHtml(SDK[lang])
+        .replace(/(#.*|\/\/.*)$/gm, '<span class="t-c">$1</span>')
+        .replace(/(&quot;[^&]*?&quot;)/g, '<span class="t-s">$1</span>')
+        .replace(/\b(import|from|const|await|new|print)\b/g, '<span class="t-k">$1</span>');
+    };
+    $$('.sdk-tabs button').forEach(b => b.addEventListener('click', () => {
+      lang = b.dataset.lang;
+      $$('.sdk-tabs button').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+      render();
+    }));
+    const copyBtn = $('#copyBtn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async e => {
+        try { await navigator.clipboard.writeText(SDK[lang]); e.target.textContent = 'copied'; }
+        catch { e.target.textContent = 'press ⌘C'; }
+        setTimeout(() => { e.target.textContent = 'copy'; }, 1600);
+      });
+    }
+    render();
+  }
+
+  /* ---------- Cost Estimator ---------- */
+  function initCalc() {
+    const f = $('#cFiles'), q = $('#cQueries'), d = $('#cDevs');
+    if (!f || !q || !d) return;
+    const fmt = n => n >= 1e9 ? `${(n / 1e9).toFixed(1)}B` : n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(0)}K` : String(Math.round(n));
+    const fill = el => el.style.setProperty('--p', `${((el.value - el.min) / (el.max - el.min)) * 100}%`);
+    const calc = () => {
+      [f, q, d].forEach(fill);
+      const files = +f.value, prompts = +q.value, devs = +d.value;
+      $('#oFiles').textContent = files;
+      $('#oQueries').textContent = prompts;
+      $('#oDevs').textContent = devs;
+      const tokens = files * 850 * prompts * 30 * devs;
+      const eff = Math.min(98.5, 85 + files * 0.015);
+      $('#rTokens').textContent = fmt(tokens);
+      $('#rEff').textContent = `${eff.toFixed(1)}%`;
+      $('#rCost').textContent = '$' + Math.round(tokens * (eff / 100) * 3 / 1e6).toLocaleString('en-US');
+    };
+    [f, q, d].forEach(el => el.addEventListener('input', calc));
+    calc();
+  }
+
+  /* ---------- Live Memory Simulator ---------- */
+  function initDemo() {
+    const chat = $('#chat'), form = $('#chatForm'), input = $('#chatInput');
+    if (!chat || !form || !input) return;
+    const memories = [];
+    const add = (cls, text, mem) => {
+      const el = document.createElement('div');
+      el.className = `msg ${cls}`;
+      el.textContent = text;
+      if (mem) { const m = document.createElement('span'); m.className = 'mem'; m.textContent = mem; el.appendChild(m); }
+      chat.appendChild(el);
+      if (chat.childElementCount > 1) requestAnimationFrame(() => { chat.scrollTop = chat.scrollHeight; });
+      return el;
+    };
+    const setCount = () => { $('#memCount').textContent = `${memories.length} ${memories.length === 1 ? 'memory' : 'memories'}`; };
+    function reply(text) {
+      const t = text.toLowerCase();
+      if (/remember|know about me|who am i|recall/.test(t)) {
+        if (!memories.length) return ["I don't have anything about you yet. Tell me something — a name, a project, a preference — and ask again.", null];
+        return [`Here's what I remember:\n• ${memories.join('\n• ')}`, `↳ recalled ${memories.length} node${memories.length > 1 ? 's' : ''} · 11ms`];
+      }
+      if (/persistent|memory work|how does.*memory/.test(t)) return ['Every exchange is embedded and written into a hypergraph as linked nodes — people, projects, decisions. At query time I traverse the graph to pull only what\'s relevant.', '↳ graph traversal · 3 hops'];
+      if (/cloud|scale|google|gcp/.test(t)) return ['Requests hit a serverless Cloud Run gateway, cognition runs on Vertex AI, and the graph is persisted across Firestore, BigQuery and GCS.', null];
+      if (/agent/.test(t) && t.includes('?')) return ['Five specialists — research, coding, strategy, knowledge and automation — all sharing one memory graph.', null];
+      if (/^(hi|hello|hey|namaste)\b/.test(t)) return ['Hi! Tell me something about yourself, then ask me what I remember.', null];
+      const fact = text.trim().replace(/[.!]+$/, '');
+      memories.push(fact.length > 90 ? `${fact.slice(0, 90)}…` : fact);
+      setCount();
+      return ['Got it — stored that in long-term memory. Ask me "what do you remember?" any time.', '↳ +1 node written to graph'];
+    }
+    const send = text => {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+      add('user', trimmed);
+      const typing = add('ai typing', '');
+      typing.innerHTML = '<i></i><i></i><i></i>';
+      setTimeout(() => {
+        typing.remove();
+        const [msg, mem] = reply(trimmed);
+        add('ai', msg, mem);
+      }, reduceMotion ? 0 : 650);
+    };
+    form.addEventListener('submit', e => { e.preventDefault(); send(input.value); input.value = ''; });
+    $$('#suggest button').forEach(b => b.addEventListener('click', () => send(b.textContent)));
+    add('ai', "Hi, I'm AI Brain (Day Mode). Tell me something about you or your project — I'll remember it.");
+    setCount();
+  }
+
+  /* ---------- Waitlist Form ---------- */
+  const LOADED_AT = Date.now();
+  function initWaitlist() {
+    const form = $('#wlForm');
+    if (!form) return;
+    const ok = $('#wlOk'), email = $('#wlEmail'), role = $('#wlRole');
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim());
+      email.setAttribute('aria-invalid', String(!valid));
+      role.setAttribute('aria-invalid', String(!role.value));
+      if (!valid) { email.focus(); ok.textContent = 'Please enter a valid email address.'; ok.classList.add('show'); return; }
+      if (!role.value) { role.focus(); ok.textContent = 'Please choose your role.'; ok.classList.add('show'); return; }
+      const btn = form.querySelector('button[type=submit]');
+      const label = btn.textContent;
+      btn.disabled = true; btn.textContent = 'Sending…';
+      try {
+        const wait = Math.max(0, 1600 - (Date.now() - LOADED_AT));
+        if (wait > 0) await new Promise(r => setTimeout(r, wait));
+        const res = await fetch('/api/waitlist', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: email.value.trim(),
+            role: role.value,
+            company: $('#wlCompany')?.value || '',
+            source: 'day-preview',
+            elapsed: Date.now() - LOADED_AT,
+          }),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok || !body.ok) throw new Error(body.error || 'failed');
+        ok.textContent = `You're on the list. We'll be in touch at ${email.value.trim()}.`;
+        form.reset();
+      } catch {
+        ok.textContent = 'Something went wrong on our side. Please email team@aibrainstartup.com and we’ll add you manually.';
+      } finally {
+        ok.classList.add('show');
+        btn.disabled = false;
+        btn.textContent = label;
+      }
+    });
+  }
+
+  /* ---------- Init (sliced to prevent long main-thread tasks) ---------- */
   document.addEventListener('DOMContentLoaded', () => {
     const yearEl = $('#year');
     if (yearEl) {
@@ -398,8 +610,13 @@
       if (yearEl.textContent !== yr) yearEl.textContent = yr;
     }
 
-    [initNav, initGraph, initConsole, initSpotlight].forEach(fn => {
+    const run = list => list.forEach(fn => {
       try { fn(); } catch (err) { console.error('[AI Brain Day]', fn.name, err); }
     });
+    run([initNav, initConsole]);
+    setTimeout(() => {
+      run([initGraph, initSpotlight]);
+      setTimeout(() => run([initAgents, initSdk, initCalc, initDemo, initWaitlist]), 0);
+    }, 0);
   });
 })();

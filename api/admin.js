@@ -3,7 +3,8 @@
 // Request header: Authorization: Bearer <ADMIN_TOKEN>
 import { list } from '@vercel/blob';
 import { timingSafeEqual } from 'node:crypto';
-import { json, rateLimited, readPrivate } from './_lib.js';
+import { json, rateLimited, readJson, readPrivate } from './_lib.js';
+import { getSlotsState, updateSlotsState } from './invest-slots.js';
 
 const PREFIX = { waitlist: 'waitlist/', contact: 'contact/', invest: 'invest/' };
 const MAX_ITEMS = 1000;
@@ -28,6 +29,15 @@ export async function GET(request) {
   }
 
   const type = new URL(request.url).searchParams.get('type') || 'waitlist';
+  if (type === 'slots') {
+    try {
+      const state = await getSlotsState();
+      return json(200, { ok: true, type: 'slots', ...state });
+    } catch (e) {
+      console.error('[admin] slots read failed', e?.message);
+      return json(500, { ok: false, error: 'storage_unavailable' });
+    }
+  }
   const prefix = PREFIX[type];
   if (!prefix) return json(400, { ok: false, error: 'invalid_type' });
 
@@ -59,4 +69,28 @@ async function listItems(type, prefix) {
   return json(200, { ok: true, type, count: items.length, truncated: blobs.length > MAX_ITEMS, items });
 }
 
-export const POST = () => json(405, { ok: false, error: 'method_not_allowed' }, { Allow: 'GET' });
+export async function POST(request) {
+  const expected = process.env.ADMIN_TOKEN;
+  if (!expected || expected.length < 16) return json(503, { ok: false, error: 'admin_not_configured' });
+
+  if (!tokenOk(request, expected)) {
+    try {
+      if (await rateLimited(request, 'admin')) return json(429, { ok: false, error: 'too_many_requests' }, { 'Retry-After': '60' });
+    } catch { /* fail open on limiter errors */ }
+    return json(401, { ok: false, error: 'unauthorized' });
+  }
+
+  const [data, err] = await readJson(request);
+  if (err) return err;
+  if (data?.type !== 'slots' || !data?.taken || typeof data.taken !== 'object') {
+    return json(400, { ok: false, error: 'invalid_payload' });
+  }
+
+  try {
+    const result = await updateSlotsState(data.taken);
+    return json(200, { ok: true, type: 'slots', ...result.slots, lastUpdated: result.lastUpdated });
+  } catch (e) {
+    console.error('[admin] slot ledger update failed', e?.message);
+    return json(500, { ok: false, error: 'storage_unavailable' });
+  }
+}

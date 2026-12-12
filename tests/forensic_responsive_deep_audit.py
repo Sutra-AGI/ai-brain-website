@@ -54,6 +54,7 @@ VIEWPORTS = [
 PAGES = [
     "/",
     "/hi.html",
+    "/day.html",
     "/about.html",
     "/architecture.html",
     "/compare.html",

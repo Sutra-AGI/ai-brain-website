@@ -3688,3 +3688,81 @@ html, body {
     display: none !important;
   }
 }
+
+/* ==========================================================================
+   Executive Day Mode Overrides — Investor Portal ([data-theme="day"])
+   ========================================================================== */
+html[data-theme="day"] .invest-portal-nav {
+  background: rgba(250, 249, 246, 0.94);
+  border-bottom-color: rgba(15, 23, 42, 0.1);
+}
+html[data-theme="day"] .portal-mobile-panel {
+  background: rgba(250, 249, 246, 0.98);
+}
+html[data-theme="day"] .invest-tab,
+html[data-theme="day"] .portal-mobile-panel .m-link {
+  color: var(--text-2);
+}
+html[data-theme="day"] .invest-tab:hover,
+html[data-theme="day"] .invest-tab[aria-current="page"] {
+  background: rgba(15, 23, 42, 0.06);
+  color: #0d1117;
+}
+html[data-theme="day"] .hero-deal-panel .hero-term-card,
+html[data-theme="day"] .tier-card,
+html[data-theme="day"] .bank-details-card,
+html[data-theme="day"] .wire-form-card,
+html[data-theme="day"] .settlement-summary-card,
+html[data-theme="day"] .settlement-gateway-card,
+html[data-theme="day"] .modal-card,
+html[data-theme="day"] .founder-gov-card,
+html[data-theme="day"] .roi-simulator-card {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 14px 36px -18px rgba(15, 23, 42, 0.1);
+}
+html[data-theme="day"] .tier-card.institutional {
+  border-color: #0369a1;
+  background: radial-gradient(circle at top right, rgba(3, 105, 161, 0.07), #ffffff 65%);
+}
+html[data-theme="day"] .tier-badge { background: #c8ff3d; color: #0b0d02; border: 1px solid rgba(15, 23, 42, 0.15); }
+html[data-theme="day"] .tier-badge.blue { background: #0369a1; color: #ffffff; }
+html[data-theme="day"] .code-terminal,
+html[data-theme="day"] .code-box {
+  --ink: #08090b;
+  --text: #f2f1ec;
+  --text-2: #cbd5e1;
+  --text-3: #94a3b8;
+  --accent: #c8ff3d;
+  --line: rgba(255, 255, 255, 0.1);
+  background: #0d1117;
+  color: #f2f1ec;
+  border-color: rgba(15, 23, 42, 0.22);
+}
+html[data-theme="day"] .cur-btn.active,
+html[data-theme="day"] .sim-btn.active,
+html[data-theme="day"] .calc-btn.active,
+html[data-theme="day"] .invest-quick-nav .btn-nav-primary,
+html[data-theme="day"] .btn-copy:hover,
+html[data-theme="day"] .modal-close-static:hover {
+  background: #c8ff3d;
+  color: #0b0d02;
+}
+html[data-theme="day"] .bank-row,
+html[data-theme="day"] .portal-slots-pill,
+html[data-theme="day"] .invest-cur-toggle {
+  background: #f2f1eb;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+html[data-theme="day"] .bank-verify-prompt {
+  background: #eefad0 !important;
+  border-color: rgba(39, 100, 0, 0.28) !important;
+}
+html[data-theme="day"] .investor-portal-footer {
+  background: #f2f1eb;
+  border-top-color: rgba(15, 23, 42, 0.1);
+}
+html[data-theme="day"] .investor-disclaimer-box {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.1);
+}

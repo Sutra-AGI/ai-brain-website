@@ -47,6 +47,7 @@ PAGES = [
     f"http://127.0.0.1:{PORT}/research/dpdp-compliant-agent-memory-india.html",
     f"http://127.0.0.1:{PORT}/docs.html",
     f"http://127.0.0.1:{PORT}/hi.html",
+    f"http://127.0.0.1:{PORT}/day.html",
     f"http://127.0.0.1:{PORT}/admin.html",
     f"http://127.0.0.1:{PORT}/privacy-policy.html",
     f"http://127.0.0.1:{PORT}/terms-of-service.html",

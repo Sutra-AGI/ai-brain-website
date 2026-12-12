@@ -55,27 +55,39 @@ export async function getSlotsState() {
   };
 }
 
+/**
+ * Admin-verified update of taken slot counts across tiers.
+ * Clamps every tier to [0, TOTAL_SLOTS[tier]] and persists to private Blob storage.
+ */
+export async function updateSlotsState(nextTaken) {
+  let ledger = null;
+  try {
+    ledger = await readPrivate(LEDGER_BLOB);
+  } catch (e) {}
+
+  const current = ledger?.taken || { '15k': 0, '25k': 0, '50k': 0, '100k': 0 };
+  const taken = {};
+  for (const tier of Object.keys(TOTAL_SLOTS)) {
+    const hasKey = Boolean(nextTaken && Object.prototype.hasOwnProperty.call(nextTaken, tier));
+    const raw = hasKey ? nextTaken[tier] : current[tier];
+    const parsed = Number.parseInt(raw, 10);
+    const val = Number.isFinite(parsed) ? parsed : (Number(current[tier]) || 0);
+    taken[tier] = Math.max(0, Math.min(TOTAL_SLOTS[tier], val));
+  }
+
+  const lastUpdated = new Date().toISOString();
+  await savePrivate(LEDGER_BLOB, { taken, lastUpdated });
+  return { taken, lastUpdated, slots: await getSlotsState() };
+}
+
+/** @deprecated Kept for compatibility only; public forms must not mutate slots directly. */
 export async function recordSlotBooking(tier) {
   if (!TOTAL_SLOTS[tier]) return null;
   let ledger = null;
   try {
     ledger = await readPrivate(LEDGER_BLOB);
   } catch (e) {}
-
-  const taken = ledger?.taken || { '15k': 0, '25k': 0, '50k': 0, '100k': 0 };
-  const current = Number(taken[tier]) || 0;
-  if (current < TOTAL_SLOTS[tier]) {
-    taken[tier] = current + 1;
-    try {
-      await savePrivate(LEDGER_BLOB, {
-        taken,
-        lastUpdated: new Date().toISOString(),
-      });
-    } catch (e) {
-      console.warn('[invest-slots] blob save failed', e?.message);
-    }
-  }
-  return taken;
+  return ledger?.taken || { '15k': 0, '25k': 0, '50k': 0, '100k': 0 };
 }
 
 export async function GET() {

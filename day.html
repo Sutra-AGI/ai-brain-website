@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="day">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -11,11 +11,12 @@
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.json">
 
+  <script>document.documentElement.classList.add('js');try{if(localStorage.getItem('ai_theme')==='day')document.documentElement.dataset.theme='day'}catch(e){}</script>
   <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/instrument-serif-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/day.css">
-  <script src="/day.js" defer></script>
+  <link rel="stylesheet" href="/day.min.css?v=ac8177b7">
+  <script src="/day.min.js?v=ac8177b7" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -37,14 +38,16 @@
 
       <nav class="nav-links" aria-label="Primary">
         <a href="#memory">Memory</a>
+        <a href="#how">How it works</a>
+        <a href="#agents">Agents</a>
+        <a href="#sdk">SDK</a>
         <a href="#compare">Compare</a>
         <a href="#tiers">Tiers</a>
-        <a href="/architecture">Architecture</a>
-        <a href="/docs">Docs</a>
       </nav>
 
       <div class="nav-cta">
-        <a href="/" class="btn btn-ghost btn-sm">Dark Mode (Live)</a>
+        <a href="/hi" class="btn btn-ghost btn-sm" hreflang="hi" lang="hi">हिन्दी</a>
+        <a href="/" class="btn btn-ghost btn-sm">🌙 Dark Mode</a>
         <a href="/invest" class="btn btn-primary btn-sm">Invest ⚡</a>
         <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobilePanel"><span></span></button>
       </div>
@@ -53,13 +56,15 @@
 
   <div class="mobile-panel" id="mobilePanel" inert>
     <a class="m-link" href="#memory">Memory <span>01</span></a>
-    <a class="m-link" href="#compare">Compare <span>02</span></a>
-    <a class="m-link" href="#tiers">Tiers <span>03</span></a>
+    <a class="m-link" href="#how">How it works <span>02</span></a>
+    <a class="m-link" href="#agents">Agents <span>03</span></a>
+    <a class="m-link" href="#sdk">SDK <span>04</span></a>
+    <a class="m-link" href="#demo">Live demo <span>05</span></a>
+    <a class="m-link" href="#tiers">Tiers <span>06</span></a>
     <a class="m-link" href="/architecture">Architecture <span>↗</span></a>
     <a class="m-link" href="/docs">Docs <span>↗</span></a>
-    <a class="m-link" href="/about">About <span>↗</span></a>
-    <a class="m-link" href="/contact">Contact <span>↗</span></a>
-    <a href="/" class="btn btn-ghost">Dark Mode (Live)</a>
+    <a class="m-link" href="/hi" hreflang="hi" lang="hi">हिन्दी <span>HI</span></a>
+    <a href="/" class="btn btn-ghost">🌙 Switch to Dark Mode</a>
     <a href="/invest" class="btn btn-primary">Invest in Pre-Seed ⚡</a>
   </div>
 
@@ -317,6 +322,202 @@
         </div>
       </div>
     </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="section" id="how">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <span class="kicker">How it works</span>
+            <h2 class="h2">From prompt to <span class="serif">permanent</span> memory.</h2>
+          </div>
+          <p class="lead">A cloud-native pipeline on Google Cloud — serverless at the edge, graph-native at the core.</p>
+        </div>
+        <div class="steps">
+          <div class="step"><span class="mono">01 — CLIENT</span><h3>@aibrainstartup/sdk</h3><p>Preview Python &amp; TS SDK (coming soon).</p></div>
+          <div class="step"><span class="mono">02 — COMPUTE</span><h3>Cloud Run gateway</h3><p>Serverless API layer that scales to zero.</p></div>
+          <div class="step"><span class="mono">03 — COGNITION</span><h3>Vertex AI &amp; Gemini</h3><p>Context synthesis and embeddings.</p></div>
+          <div class="step"><span class="mono">04 — PERSISTENCE</span><h3>Hypergraph store</h3><p>Firestore, BigQuery &amp; GCS graph index.</p></div>
+        </div>
+        <p style="margin-top:28px"><a href="/architecture" class="btn btn-ghost">Read the full architecture <span class="arrow">→</span></a></p>
+      </div>
+    </section>
+
+    <!-- AGENTS -->
+    <section class="section" id="agents">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <span class="kicker">Agent network</span>
+            <h2 class="h2">Specialists that <span class="serif">remember</span> their work.</h2>
+          </div>
+          <p class="lead">Domain-specialised agents share one memory graph, so every task builds on the last.</p>
+        </div>
+        <div class="agents">
+          <div class="agent-list" role="tablist" aria-label="Agents" id="agentList">
+            <button class="agent-btn" role="tab" id="tab-research" aria-controls="agentPanel" aria-selected="true" tabindex="0" data-i="0"><span class="i">01</span><strong>Research Agent</strong><small>Deep-scan investigator</small></button>
+            <button class="agent-btn" role="tab" id="tab-coding" aria-controls="agentPanel" aria-selected="false" tabindex="-1" data-i="1"><span class="i">02</span><strong>Coding Agent</strong><small>Software synthesis</small></button>
+            <button class="agent-btn" role="tab" id="tab-strategy" aria-controls="agentPanel" aria-selected="false" tabindex="-1" data-i="2"><span class="i">03</span><strong>Strategy Agent</strong><small>Tactical risk advisor</small></button>
+            <button class="agent-btn" role="tab" id="tab-knowledge" aria-controls="agentPanel" aria-selected="false" tabindex="-1" data-i="3"><span class="i">04</span><strong>Knowledge Agent</strong><small>Hypergraph sync</small></button>
+            <button class="agent-btn" role="tab" id="tab-automation" aria-controls="agentPanel" aria-selected="false" tabindex="-1" data-i="4"><span class="i">05</span><strong>Automation Agent</strong><small>CI/CD &amp; cloud triggers</small></button>
+          </div>
+          <div class="agent-panel" role="tabpanel" id="agentPanel" aria-live="polite" aria-labelledby="tab-research">
+            <div class="agent-panel-head"><h3 id="agentName">Research Agent</h3><p id="agentDesc">Searches literature, synthesises datasets and writes structured executive reports.</p></div>
+            <ul id="agentFeatures"><li>Paper discovery &amp; citation extraction</li><li>Multi-document cross-referencing</li><li>Live web &amp; database crawling</li></ul>
+            <div class="term">
+              <div class="term-bar"><i></i><i></i><i></i><span class="demo-flag mono">illustrative</span><em id="agentFile">research_agent.sh</em></div>
+              <pre id="agentTerm" tabindex="0" aria-label="Agent terminal output"><span class="t-k">$ aibrain run research --mode=deep_scan</span>
+<span class="t-s">&gt; recalling 214 related memories…</span>
+<span class="t-c">[+] 38 papers analysed</span>
+<span class="t-c">[+] 112 entity nodes linked to graph</span>
+<span class="t-ok">✓ executive synthesis ready (2.4s)</span> <span class="caret"></span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SDK -->
+    <section class="section" id="sdk">
+      <div class="wrap sdk">
+        <div>
+          <span class="kicker">Developer SDK · coming soon</span>
+          <h2 class="h2">Memory in <span class="serif">five</span> lines of code.</h2>
+          <p class="lead">A preview of the API we are building: recall context, run an agent, and let the graph learn — no prompt-stuffing.</p>
+          <ul class="check-list">
+            <li>Works with any model provider</li>
+            <li>Per-user and per-project memory scopes</li>
+            <li>Encrypted at rest (AES-256) and in transit (TLS 1.3)</li>
+          </ul>
+          <div class="callout soon"><b>Coming soon</b><span>The SDK is not published yet. Packages with similar names are <strong>not affiliated</strong> with AI Brain. <a href="#waitlist">Join the waitlist</a> to get access first.</span></div>
+        </div>
+        <div class="sdk-card">
+          <div class="term">
+            <div class="term-bar">
+              <i></i><i></i><i></i>
+              <div class="sdk-tabs" role="tablist" aria-label="SDK language">
+                <button role="tab" aria-selected="true" data-lang="py" type="button">python</button>
+                <button role="tab" aria-selected="false" data-lang="ts" type="button">typescript</button>
+              </div>
+              <button class="copy-btn" id="copyBtn" type="button">copy</button>
+            </div>
+<pre id="sdkCode" tabindex="0" aria-label="SDK code example"><span class="t-c"># Pre-release API preview</span>
+<span class="t-k">import</span> aibrainstartup
+client = aibrainstartup.Client(api_key=<span class="t-s">&quot;sk_live_...&quot;</span>)</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CALCULATOR -->
+    <section class="section" id="calculator">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <span class="kicker">Estimator</span>
+            <h2 class="h2">What does <span class="serif">forgetting</span> cost you?</h2>
+          </div>
+          <p class="lead">Estimate redundant context tokens a stateless setup burns each month — and what persistent memory saves.</p>
+        </div>
+        <div class="calc">
+          <div class="calc-in">
+            <div class="field">
+              <label for="cFiles">Project files in context <output id="oFiles">150</output></label>
+              <input type="range" id="cFiles" min="10" max="1000" step="10" value="150">
+            </div>
+            <div class="field">
+              <label for="cQueries">Prompts per developer / day <output id="oQueries">80</output></label>
+              <input type="range" id="cQueries" min="10" max="500" step="10" value="80">
+            </div>
+            <div class="field">
+              <label for="cDevs">Developers on the team <output id="oDevs">5</output></label>
+              <input type="range" id="cDevs" min="1" max="100" step="1" value="5">
+            </div>
+          </div>
+          <div class="calc-out">
+            <div class="out-row"><span>Redundant tokens / month</span><strong class="bad" id="rTokens">—</strong></div>
+            <div class="out-row"><span>Context tokens saved</span><strong class="good" id="rEff">—</strong></div>
+            <div class="out-row"><span>Estimated savings / month</span><strong id="rCost">—</strong></div>
+            <p class="calc-foot">Estimate: ~850 tokens/file re-sent, $3 per 1M input tokens, 30 days.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEMO -->
+    <section class="section" id="demo">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <span class="kicker">Playground</span>
+            <h2 class="h2">Talk to a brain that <span class="serif">remembers</span>.</h2>
+          </div>
+          <p class="lead">A simulated session: tell it something, then ask about it later. Watch it recall from memory.</p>
+        </div>
+        <div class="demo">
+          <div class="demo-head"><span class="live-dot"></span> AI Brain simulator <span class="mono" id="memCount">0 memories</span></div>
+          <div class="chat" id="chat" aria-live="polite"></div>
+          <div class="suggest" id="suggest">
+            <button type="button">I am Arjun and I build AI agents</button>
+            <button type="button">What do you remember about me?</button>
+            <button type="button">How does persistent memory work?</button>
+            <button type="button">How does it scale on Google Cloud?</button>
+          </div>
+          <form class="chat-form" id="chatForm">
+            <label for="chatInput" class="sr-only">Message</label>
+            <input id="chatInput" type="text" placeholder="Tell AI Brain something…" autocomplete="off" maxlength="300">
+            <button class="btn btn-primary" type="submit">Send</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq">
+      <div class="wrap faq">
+        <div>
+          <span class="kicker">FAQ</span>
+          <h2 class="h2">Questions, <span class="serif">answered</span>.</h2>
+          <p class="lead">Anything else? Write to <a href="mailto:team@aibrainstartup.com">team@aibrainstartup.com</a>.</p>
+        </div>
+        <div class="faq-list">
+          <details open><summary>What is AI Brain?</summary><p>AI Brain is an early-stage startup building a persistent, associative memory layer for LLMs and autonomous AI agents.</p></details>
+          <details><summary>How does persistent memory work?</summary><p>The architecture combines vector embeddings with a knowledge graph, storing conversation, idea and project context as linked nodes.</p></details>
+          <details><summary>How is it different from a vector database?</summary><p>Vector stores retrieve isolated chunks by similarity. AI Brain traverses typed relationships across sessions for deterministic recall.</p></details>
+          <details><summary>How can developers get early access?</summary><p>Join the waitlist below or email team@aibrainstartup.com for early API previews.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- WAITLIST CTA -->
+    <section class="section" id="waitlist">
+      <div class="wrap">
+        <div class="cta">
+          <div class="cta-grid">
+            <div>
+              <h2>Give your AI a <span class="serif">memory</span>.</h2>
+              <p>Join developers and researchers building the next generation of AI systems. Free for early members.</p>
+            </div>
+            <form class="wl-form" id="wlForm" novalidate>
+              <label for="wlEmail" class="sr-only">Work email</label>
+              <input type="email" id="wlEmail" name="email" placeholder="you@company.com" required autocomplete="email">
+              <label for="wlRole" class="sr-only">Your role</label>
+              <select id="wlRole" name="role" required>
+                <option value="" disabled selected>Your role</option>
+                <option value="developer">Software engineer / architect</option>
+                <option value="researcher">AI researcher / scientist</option>
+                <option value="founder">Founder / executive</option>
+                <option value="other">Technology enthusiast</option>
+              </select>
+              <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label for="wlCompany">Company</label><input id="wlCompany" name="company" type="text" tabindex="-1" autocomplete="off"></div>
+              <button class="btn" type="submit">Request access →</button>
+              <p class="wl-note">No spam. See our <a href="/privacy-policy" style="text-decoration:underline">privacy policy</a>.</p>
+              <div class="wl-ok" id="wlOk" role="status"></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="footer">
@@ -363,6 +564,7 @@
             <li><a href="/contact">Contact</a></li>
             <li><a href="/privacy-policy">Privacy Policy</a></li>
             <li><a href="/terms-of-service">Terms of Service</a></li>
+            <li><a href="/hi" hreflang="hi" lang="hi">हिन्दी</a></li>
           </ul>
         </div>
       </div>

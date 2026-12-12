@@ -216,12 +216,12 @@ def minify_js(src: str) -> str:
     return "".join(out)
 
 def build_minified_assets(root: pathlib.Path) -> None:
-    for css in ("home.css", "pages.css", "invest.css", "admin.css"):
+    for css in ("home.css", "pages.css", "invest.css", "admin.css", "day.css"):
         p = root / css
         if p.exists():
             m = minify_css(p.read_text())
             (root / css.replace(".css", ".min.css")).write_text(m)
-    for js in ("home.js", "invest.js", "admin.js"):
+    for js in ("home.js", "invest.js", "admin.js", "day.js"):
         p = root / js
         if p.exists():
             m = minify_js(p.read_text())

@@ -27,16 +27,27 @@ export async function POST(request) {
 
   const now = new Date();
   const id = randomUUID();
+  let blobOk = false;
   try {
     await savePrivate(`contact/${now.toISOString().slice(0, 10)}/${now.getTime()}-${id.slice(0, 8)}.json`, {
       id, name, email, topic, message, createdAt: now.toISOString(), ...meta(request),
     });
+    blobOk = true;
   } catch (e) {
     console.error('[contact] blob write failed', e);
-    return json(500, { ok: false, error: 'storage_unavailable' });
   }
-  console.log('[contact] message stored', { topic });
-  await notify(`New contact message: ${topic} — ${name}`, { Name: name, Email: email, Topic: topic, Message: message, Time: now.toISOString() });
+  console.log('[contact] message processed', { topic, blobOk });
+  const mailOk = await notify(`New contact message: ${topic} — ${name}`, {
+    Name: name,
+    Email: email,
+    Topic: topic,
+    Message: message,
+    Storage: blobOk ? 'blob_ok' : 'blob_failed_email_fallback',
+    Time: now.toISOString(),
+  });
+  if (!blobOk && !mailOk) {
+    return json(503, { ok: false, error: 'storage_and_mail_unavailable' });
+  }
   return json(200, { ok: true });
 }
 

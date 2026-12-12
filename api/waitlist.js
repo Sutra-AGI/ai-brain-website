@@ -27,9 +27,13 @@ export async function POST(request) {
   const now = new Date().toISOString();
 
   let record;
+  let blobOk = false;
+  let isFirst = true;
+  const source = String(data?.source || 'homepage').slice(0, 40);
   try {
     // Keep the original signup date and id when the same email signs up again.
     const prev = await readPrivate(pathname);
+    isFirst = !prev;
     record = {
       id: prev?.id || randomUUID(),
       email,
@@ -37,18 +41,37 @@ export async function POST(request) {
       createdAt: prev?.createdAt || now,
       updatedAt: now,
       signups: (prev?.signups || 1) + (prev ? 1 : 0),
-      source: String(data?.source || 'homepage').slice(0, 40),
+      source,
       ...meta(request),
     };
     await savePrivate(pathname, record);
+    blobOk = true;
   } catch (e) {
     console.error('[waitlist] blob write failed', e);
-    return json(500, { ok: false, error: 'storage_unavailable' });
+    record = {
+      id: randomUUID(),
+      email,
+      role,
+      createdAt: now,
+      source,
+      ...meta(request),
+    };
   }
 
-  console.log('[waitlist] signup stored', { role });
-  if (record.signups === 1) {
-    await notify(`New waitlist signup: ${email}`, { Email: email, Role: role, Country: record.country, Time: record.createdAt, Source: record.source });
+  console.log('[waitlist] signup processed', { role, blobOk });
+  let mailOk = false;
+  if (isFirst || !blobOk) {
+    mailOk = await notify(`New waitlist signup: ${email}`, {
+      Email: email,
+      Role: role,
+      Country: record.country,
+      Time: record.createdAt,
+      Source: record.source,
+      Storage: blobOk ? 'blob_ok' : 'blob_failed_email_fallback',
+    });
+  }
+  if (!blobOk && !mailOk) {
+    return json(503, { ok: false, error: 'storage_and_mail_unavailable' });
   }
   return json(200, { ok: true });
 }

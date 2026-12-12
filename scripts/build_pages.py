@@ -11,9 +11,9 @@ from minify import build_minified_assets
 ROOT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parent.parent)
 build_minified_assets(ROOT)
 # Cache-busting version = content hash of the shared minified assets (assets are served with a 1-year immutable cache).
-V = hashlib.sha1(b"".join((ROOT / f).read_bytes() for f in ("home.min.css", "pages.min.css", "home.min.js", "admin.min.css", "admin.min.js", "invest.min.css", "invest.min.js"))).hexdigest()[:8]
+V = hashlib.sha1(b"".join((ROOT / f).read_bytes() for f in ("home.min.css", "pages.min.css", "home.min.js", "admin.min.css", "admin.min.js", "invest.min.css", "invest.min.js", "day.min.css", "day.min.js"))).hexdigest()[:8]
 
-FONTS = '''  <script>document.documentElement.classList.add('js')</script>
+FONTS = '''  <script>document.documentElement.classList.add('js');try{{if(localStorage.getItem('ai_theme')==='day')document.documentElement.dataset.theme='day'}}catch(e){{}}</script>
   <link rel="llms-txt" href="/llms.txt">
   <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM Context">
   <link rel="alternate" type="text/plain" href="/llms-full.txt" title="LLM Full Context">
@@ -59,6 +59,7 @@ def nav(active):
       <div class="nav-cta">
         <a href="/contact" class="btn btn-ghost btn-sm"{contact_cur}>Contact</a>
         <a href="/#waitlist" class="btn btn-primary btn-sm">Early access</a>
+        <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch to Day Mode" aria-pressed="false" title="Toggle Day / Night theme">☀️</button>
         <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobilePanel"><span></span></button>
       </div>
     </div>
@@ -1010,10 +1011,10 @@ for name, (active, body) in PAGES.items():
 
 # Hand-written pages (homepage, Hindi homepage, resume, admin, invest & portal sub-pages): refresh minified asset references & inline homepage CSS.
 inline_home = (ROOT / "home.min.css").read_text()
-for page in ("index.html", "hi.html", "resume.html", "admin.html", "invest.html", "invest/terms.html", "invest/wire.html", "invest/tech.html", "invest/deck.html", "invest/policy.html", "invest/disclosures.html"):
+for page in ("index.html", "hi.html", "day.html", "resume.html", "admin.html", "invest.html", "invest/terms.html", "invest/wire.html", "invest/tech.html", "invest/deck.html", "invest/policy.html", "invest/disclosures.html"):
     f = ROOT / page
     txt = f.read_text()
-    txt = re.sub(r'((?:home|pages|admin|invest))(?:\.min)?\.(css|js)\?v=[\w]+', rf'\1.min.\2?v={V}', txt)
+    txt = re.sub(r'((?:href|src)="\/?)((?:home|pages|admin|invest|day))(?:\.min)?\.(css|js)(?:\?v=[\w]+)?(")', rf'\1\2.min.\3?v={V}\4', txt)
     if page in ("index.html", "hi.html"):
         txt = re.sub(r'<style id="inlineHomeCss">.*?</style>', lambda _m: f'<style id="inlineHomeCss">{inline_home}</style>', txt, flags=re.S)
     f.write_text(txt)

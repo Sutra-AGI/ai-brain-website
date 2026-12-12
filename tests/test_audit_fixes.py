@@ -120,15 +120,38 @@ def test_bank_wire_security():
     assert '<noscript>' in wire, "FATAL: noscript fallback missing in invest/wire.html"
     js = (ROOT / 'invest.js').read_text()
     assert 'initBankCoordinatesVerification' in js, "FATAL: initBankCoordinatesVerification missing in invest.js"
-    print("✓ BUG-0006 Verified: 2-step investor verification gate and noscript fallback protect bank wire coordinates")
+    all_html = list(ROOT.glob('*.html')) + list((ROOT / 'invest').glob('*.html')) + list((ROOT / 'research').glob('*.html'))
+    for html_path in all_html:
+        html_doc = html_path.read_text()
+        for secret in ('40318275832', 'SBIN0015203', 'SBININBB', 'SBININBB154'):
+            assert secret not in html_doc, f"FATAL: static bank coordinate {secret} leaked in {html_path.relative_to(ROOT)}"
+    assert (ROOT / 'api/wire-coords.js').exists(), "FATAL: api/wire-coords.js missing"
+    print("✓ BUG-0006 Verified: 2-step investor verification gate, dynamic wire endpoint & zero static secret leak across ALL HTML files")
 
 def test_invest_slots_api():
     slots_api = (ROOT / 'api/invest-slots.js').read_text()
     assert 'export async function GET' in slots_api, "FATAL: GET handler missing in api/invest-slots.js"
     assert 'getSlotsState' in slots_api, "FATAL: getSlotsState missing in api/invest-slots.js"
+    assert 'updateSlotsState' in slots_api, "FATAL: updateSlotsState missing in api/invest-slots.js"
+    invest_api = (ROOT / 'api/invest.js').read_text()
+    assert 'recordSlotBooking' not in invest_api, "FATAL: public POST /api/invest must not call recordSlotBooking"
+    assert 'pending_verification' in invest_api, "FATAL: POST /api/invest must mark status pending_verification"
     js = (ROOT / 'invest.js').read_text()
     assert 'syncSlotsFromServer' in js, "FATAL: syncSlotsFromServer missing in invest.js"
-    print("✓ BUG-0002 Verified: Real-time slot ledger API and frontend sync engine verified")
+    print("✓ BUG-0002 Verified: Real-time slot ledger API and admin-only slot mutation verified")
+
+def test_day_theme_and_parity():
+    idx = (ROOT / 'index.html').read_text()
+    hi = (ROOT / 'hi.html').read_text()
+    day = (ROOT / 'day.html').read_text()
+    vercel = (ROOT / 'vercel.json').read_text()
+    assert 'id="themeBtn"' in idx and 'id="themeBtn"' in hi, "FATAL: themeBtn missing in index.html or hi.html"
+    assert 'href="/invest/terms"' in hi, "FATAL: hi.html iSAFE button still mislinked"
+    for sec in ('id="how"', 'id="agents"', 'id="sdk"', 'id="calculator"', 'id="demo"', 'id="faq"', 'id="waitlist"', 'href="/hi"'):
+        assert sec in day, f"FATAL: day.html missing parity section/link {sec}"
+    assert 'includeSubDomains; preload' in vercel, "FATAL: HSTS preload missing in vercel.json"
+    assert '"/day"' in vercel and 'noindex, nofollow' in vercel, "FATAL: /day noindex header missing in vercel.json"
+    print("✓ Day Theme, Hindi Link & HSTS Verified")
 
 def test_relative_navigation_links():
     html_files = [f for f in ROOT.glob('*.html')] + [f for f in (ROOT / 'invest').glob('*.html')]
@@ -170,6 +193,7 @@ if __name__ == '__main__':
     test_invest_slots_api()
     test_relative_navigation_links()
     test_resume_responsiveness()
+    test_day_theme_and_parity()
     print("==================================================")
-    print("ALL 14 DEEP AUDIT VERIFICATION TESTS PASSED (100%)")
+    print("ALL 15 DEEP AUDIT VERIFICATION TESTS PASSED (100%)")
     print("==================================================")

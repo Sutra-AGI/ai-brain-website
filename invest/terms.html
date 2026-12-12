@@ -78,12 +78,12 @@
 }
   </script>
 
-  <script>document.documentElement.classList.add('js')</script>
+  <script>document.documentElement.classList.add('js');try{if(localStorage.getItem('ai_theme')==='day')document.documentElement.dataset.theme='day'}catch(e){}</script>
   <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/instrument-serif-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/home.min.css?v=be5f5a40">
-  <link rel="stylesheet" href="/pages.min.css?v=be5f5a40">
-  <link rel="stylesheet" href="/invest.min.css?v=be5f5a40">
+  <link rel="stylesheet" href="/home.min.css?v=ac8177b7">
+  <link rel="stylesheet" href="/pages.min.css?v=ac8177b7">
+  <link rel="stylesheet" href="/invest.min.css?v=ac8177b7">
 </head>
 <body class="page-invest-terms">
   <a class="skip" href="#main">Skip to legal instrument</a>
@@ -116,6 +116,7 @@
       <div class="invest-portal-actions">
         <button type="button" class="btn btn-sm btn-primary no-print" id="printTermSheetBtn">🖨️ Print / PDF</button>
         <a href="/invest" class="btn btn-sm btn-ghost btn-back-main">← Overview</a>
+        <button class="theme-btn no-print" id="themeBtn" type="button" aria-label="Switch to Day Mode" aria-pressed="false" title="Toggle Day / Night theme">☀️</button>
         <button class="menu-btn" id="portalMenuBtn" aria-label="Open portal menu" aria-expanded="false" aria-controls="portalMobilePanel"><span></span></button>
       </div>
     </div>
@@ -233,7 +234,7 @@
               </tr>
               <tr>
                 <td class="tb-label">Handling Bank (Custody)</td>
-                <td class="tb-val">State Bank of India (SBI), Barmer / Central SWIFT Hub: <strong>SBININBB</strong></td>
+                <td class="tb-val">State Bank of India (SBI), Barmer Central SWIFT Desk (<a href="/invest/wire">/invest/wire</a>)</td>
                 <td class="tb-label">Settlement Mode</td>
                 <td class="tb-val">Direct Bank Wire (SWIFT / RTGS / NEFT / IMPS) — Zero Intermediary Deductions</td>
               </tr>
@@ -300,7 +301,7 @@
           <div class="doc-section-h">ARTICLE IV: FOREIGN REMITTANCE, RBI &amp; FEMA COMPLIANCE</div>
           <div class="doc-prose">
             <p>
-              4.1 <strong>Authorized International Banking Channel:</strong> For cross-border capital remittances (originating from the United States, European Union, United Kingdom, Brazil, Singapore, or other international jurisdictions), all funds shall be transmitted exclusively via bank-to-bank SWIFT wire through State Bank of India (Forex Hub: <strong>SBININBB154</strong>) under Reserve Bank of India FEMA Purpose Code <strong>P0802</strong> (Software Technology Services &amp; Computer Systems R&amp;D).
+              4.1 <strong>Authorized International Banking Channel:</strong> For cross-border capital remittances (originating from the United States, European Union, United Kingdom, Brazil, Singapore, or other international jurisdictions), all funds shall be transmitted exclusively via bank-to-bank SWIFT wire through State Bank of India's International Forex Division under Reserve Bank of India FEMA Purpose Code <strong>P0802</strong> (Software Technology Services &amp; Computer Systems R&amp;D).
             </p>
             <p>
               4.2 <strong>FIRC Certification:</strong> The handling bank shall formally generate and the Company shall deliver an official Foreign Inward Remittance Certificate (FIRC) confirming sovereign inward clearance under Indian foreign exchange law within forty-eight (48) banking hours of receipt.
@@ -389,33 +390,36 @@
             </tbody>
           </table>
 
-          <!-- Annexure B: Bank Wire Settlement Coordinates -->
-          <div class="doc-section-h" style="margin-top: 14px;">ANNEXURE B: OFFICIAL SETTLEMENT BANKING COORDINATES</div>
-          <table class="doc-table compact-table">
+          <!-- Annexure B: Bank Wire Settlement Coordinates (hydrated on accreditation verification) -->
+          <div class="doc-section-h" style="margin-top: 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <span>ANNEXURE B: OFFICIAL SETTLEMENT BANKING COORDINATES</span>
+            <button type="button" class="btn btn-ghost btn-sm no-print" id="btnRevealTermsBankCoords">Verify &amp; Stamp Wire Coordinates for Print →</button>
+          </div>
+          <table class="doc-table compact-table" id="termsWireTable">
             <tbody>
               <tr>
                 <td class="tb-label">Account Holder / Beneficiary</td>
-                <td class="tb-val"><strong>BHOJA RAM CHOUDHARY</strong> (Proprietor, AI BRAIN STARTUPS)</td>
+                <td class="tb-val"><strong data-wire-field="beneficiary">Verified on Wire Desk (/invest/wire)</strong> (<span data-wire-field="proprietorRole">Proprietor, AI BRAIN STARTUPS</span>)</td>
                 <td class="tb-label">Bank Name</td>
-                <td class="tb-val"><strong>State Bank of India (SBI)</strong></td>
+                <td class="tb-val"><strong data-wire-field="bank">State Bank of India (SBI)</strong></td>
               </tr>
               <tr>
                 <td class="tb-label">Account Number</td>
-                <td class="tb-val"><strong>40318275832</strong></td>
+                <td class="tb-val"><strong data-wire-field="accountNumber">Protected — Verify via /invest/wire</strong></td>
                 <td class="tb-label">IFSC Code</td>
-                <td class="tb-val"><strong>SBIN0015203</strong></td>
+                <td class="tb-val"><strong data-wire-field="ifsc">Protected — Verify via /invest/wire</strong></td>
               </tr>
               <tr>
                 <td class="tb-label">Central SWIFT / BIC Code</td>
-                <td class="tb-val"><strong>SBININBB</strong></td>
+                <td class="tb-val"><strong data-wire-field="swift">Protected — Verify via /invest/wire</strong></td>
                 <td class="tb-label">Forex Routing Hub</td>
-                <td class="tb-val"><strong>SBININBB154</strong> (SBI International Forex Division)</td>
+                <td class="tb-val"><strong data-wire-field="forexHub">Protected — Verify via /invest/wire</strong></td>
               </tr>
               <tr>
                 <td class="tb-label">Branch Address</td>
-                <td class="tb-val">Hotel New Raj, Mahaveer Nagar, Barmer, Rajasthan — 344001, India</td>
+                <td class="tb-val" data-wire-field="branchAddress">State Bank of India Custody Desk, Barmer, Rajasthan — 344001, India</td>
                 <td class="tb-label">Remittance Purpose</td>
-                <td class="tb-val"><strong>P0802</strong> (Software Development &amp; AI Tech R&amp;D)</td>
+                <td class="tb-val"><strong data-wire-field="purposeCode">P0802</strong> (Software Development &amp; AI Tech R&amp;D)</td>
               </tr>
             </tbody>
           </table>
@@ -556,6 +560,6 @@
     </div>
   </footer>
 
-  <script src="/invest.min.js?v=be5f5a40"></script>
+  <script src="/invest.min.js?v=ac8177b7"></script>
 </body>
 </html>

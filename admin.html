@@ -7,11 +7,11 @@
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <meta name="theme-color" content="#08090b">
-  <script>document.documentElement.classList.add('js')</script>
+  <script>document.documentElement.classList.add('js');try{if(localStorage.getItem('ai_theme')==='day')document.documentElement.dataset.theme='day'}catch(e){}</script>
   <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/home.min.css?v=be5f5a40">
-  <link rel="stylesheet" href="/pages.min.css?v=be5f5a40">
-  <link rel="stylesheet" href="/admin.min.css?v=be5f5a40">
+  <link rel="stylesheet" href="/home.min.css?v=ac8177b7">
+  <link rel="stylesheet" href="/pages.min.css?v=ac8177b7">
+  <link rel="stylesheet" href="/admin.min.css?v=ac8177b7">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -19,6 +19,7 @@
     <header class="admin-head">
       <a href="/" class="logo">AI Brain</a>
       <span class="demo-flag mono">private</span>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch to Day Mode" aria-pressed="false" title="Toggle Day / Night theme" style="margin-left:auto">☀️</button>
       <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button" hidden>Log out</button>
     </header>
 
@@ -39,6 +40,7 @@
         <button role="tab" aria-selected="true" data-type="waitlist" class="tab-btn" type="button">Waitlist</button>
         <button role="tab" aria-selected="false" data-type="contact" class="tab-btn" type="button">Contact messages</button>
         <button role="tab" aria-selected="false" data-type="invest" class="tab-btn" type="button">Invest Allocations</button>
+        <button role="tab" aria-selected="false" data-type="slots" class="tab-btn" type="button">Slot Ledger</button>
       </div>
       <div class="admin-bar">
         <p class="mono" id="countLine">Loading…</p>
@@ -49,11 +51,20 @@
           <button class="btn btn-primary btn-sm" id="csvBtn" type="button">Download CSV</button>
         </div>
       </div>
-      <div class="admin-table-wrap" tabindex="0" aria-label="Submissions table">
+      <section id="slotEditor" class="slot-editor" hidden aria-label="Verified slot ledger">
+        <p class="slot-note">Update booked slots strictly after verifying incoming wire UTR / bank settlement. Public investor submissions never decrement slots automatically.</p>
+        <div class="slot-grid" id="slotGrid"></div>
+        <div class="slot-actions">
+          <button class="btn btn-primary btn-sm" id="saveSlotsBtn" type="button">Save verified slots</button>
+          <button class="btn btn-ghost btn-sm" id="resetSlotsBtn" type="button">Reset all to 0</button>
+          <div class="form-msg" id="slotMsg" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+      <div class="admin-table-wrap" id="tableWrap" tabindex="0" aria-label="Submissions table">
         <table class="admin-table" id="table"><thead></thead><tbody></tbody></table>
       </div>
     </section>
   </main>
-  <script src="/admin.min.js?v=be5f5a40" defer></script>
+  <script src="/admin.min.js?v=ac8177b7" defer></script>
 </body>
 </html>

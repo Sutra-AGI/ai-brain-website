@@ -1,7 +1,7 @@
 // POST /api/invest — keeps a record of all strategic investor allocations & wire confirmations
 import { randomUUID } from 'node:crypto';
 import { EMAIL_RE, json, looksLikeBot, meta, methodNotAllowed, notify, rateLimited, readJson, savePrivate } from './_lib.js';
-import { getSlotsState, recordSlotBooking } from './invest-slots.js';
+import { getSlotsState } from './invest-slots.js';
 
 const TIERS = new Set(['15k', '25k', '50k', '100k', 'custom']);
 
@@ -44,25 +44,22 @@ export async function POST(request) {
     currency,
     utr,
     notes,
+    status: 'pending_verification',
     createdAt: now.toISOString(),
     ...meta(request),
   };
 
+  let blobOk = false;
   try {
     await savePrivate(`invest/${now.toISOString().slice(0, 10)}/${now.getTime()}-${id.slice(0, 8)}.json`, record);
+    blobOk = true;
   } catch (e) {
     console.error('[invest] blob write failed', e);
-    // Continue even if blob write fails, so we can still attempt email alert
+    // Continue so email alert fallback can still deliver the lead
   }
 
-  try {
-    await recordSlotBooking(tier);
-  } catch (e) {
-    console.error('[invest] slot ledger update failed', e);
-  }
-
-  console.log('[invest] strategic allocation registered', { tier, amount, currency, country });
-  await notify(`🚀 NEW STRATEGIC INVESTOR ALLOCATION: ${currency} ${amount} (${tier}) from ${name}`, {
+  console.log('[invest] strategic allocation registered (pending verification)', { tier, amount, currency, country, blobOk });
+  const mailOk = await notify(`🚀 NEW STRATEGIC INVESTOR ALLOCATION (PENDING WIRE): ${currency} ${amount} (${tier}) from ${name}`, {
     Name: name,
     Email: email,
     Phone: phone,
@@ -71,11 +68,22 @@ export async function POST(request) {
     Tier: tier,
     Amount: `${currency} ${amount}`,
     'Wire Ref / UTR': utr || 'Wire in progress',
+    Status: 'pending_verification',
+    Storage: blobOk ? 'blob_ok' : 'blob_failed_email_fallback',
     Time: now.toISOString(),
     Notes: notes || 'None',
   });
 
-  return json(200, { ok: true, id, message: 'Allocation confirmed. Wire details locked.' });
+  if (!blobOk && !mailOk) {
+    return json(503, { ok: false, error: 'storage_and_mail_unavailable' });
+  }
+
+  return json(200, {
+    ok: true,
+    id,
+    status: 'pending_verification',
+    message: 'Allocation request logged. Slot will lock once wire UTR is verified.',
+  });
 }
 
 export async function GET() {

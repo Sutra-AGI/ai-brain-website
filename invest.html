@@ -181,12 +181,12 @@
   }
   </script>
 
-  <script>document.documentElement.classList.add('js')</script>
+  <script>document.documentElement.classList.add('js');try{if(localStorage.getItem('ai_theme')==='day')document.documentElement.dataset.theme='day'}catch(e){}</script>
   <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/instrument-serif-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/home.min.css?v=be5f5a40">
-  <link rel="stylesheet" href="/pages.min.css?v=be5f5a40">
-  <link rel="stylesheet" href="/invest.min.css?v=be5f5a40">
+  <link rel="stylesheet" href="/home.min.css?v=ac8177b7">
+  <link rel="stylesheet" href="/pages.min.css?v=ac8177b7">
+  <link rel="stylesheet" href="/invest.min.css?v=ac8177b7">
 </head>
 <body class="page-invest">
   <a class="skip" href="#main">Skip to content</a>
@@ -218,6 +218,7 @@
 
       <div class="invest-portal-actions">
         <a href="/" class="btn btn-sm btn-ghost btn-back-main">← Main Site</a>
+        <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch to Day Mode" aria-pressed="false" title="Toggle Day / Night theme">☀️</button>
         <button class="menu-btn" id="portalMenuBtn" aria-label="Open portal menu" aria-expanded="false" aria-controls="portalMobilePanel"><span></span></button>
       </div>
     </div>
@@ -662,7 +663,7 @@
               </div>
               <div>
                 <dt>Banking Custody</dt>
-                <dd>State Bank of India (SWIFT: SBININBB)</dd>
+                <dd>State Bank of India (Central SWIFT Custody)</dd>
               </div>
             </dl>
 
@@ -908,6 +909,6 @@
   </footer>
 
   <script defer src="/_vercel/insights/script.js"></script>
-  <script src="/invest.min.js?v=be5f5a40" defer></script>
+  <script src="/invest.min.js?v=ac8177b7" defer></script>
 </body>
 </html>

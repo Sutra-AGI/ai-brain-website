@@ -17,10 +17,18 @@
       ['amount', 'Amount'],
       ['currency', 'Currency'],
       ['utr', 'UTR'],
+      ['status', 'Status'],
     ],
+  };
+  const TIER_NAMES = {
+    '15k': 'Founding Angel ($15K)',
+    '25k': 'Syndicate Partner ($25K)',
+    '50k': 'Strategic Anchor ($50K)',
+    '100k': 'Sovereign Partner ($100K)',
   };
   let type = 'waitlist';
   let items = [];
+  let slotsData = null;
 
   const store = {
     get: () => { try { return sessionStorage.getItem(KEY) || ''; } catch { return ''; } },
@@ -36,20 +44,92 @@
   const loginMsg = (cls, text) => { const m = $('#loginMsg'); m.className = `form-msg show ${cls}`; m.textContent = text; };
   const fmtDate = (s) => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }); };
 
+  const slotMsg = (cls, text) => { const m = $('#slotMsg'); if (!m) return; m.className = text ? `form-msg show ${cls}` : 'form-msg'; m.textContent = text; };
+
   async function load() {
     $('#countLine').textContent = 'Loading…';
+    slotMsg('', '');
     const res = await fetch(`/api/admin?type=${type}`, { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
     const body = await res.json().catch(() => ({}));
     if (res.status === 401) { logout('Wrong token.'); return; }
     if (res.status === 503) { logout('Admin is not configured: set ADMIN_TOKEN (16+ characters) in Vercel and redeploy.'); return; }
     if (res.status === 429) { logout('Too many attempts. Try again in a minute.'); return; }
     if (!res.ok || !body.ok) { $('#countLine').textContent = 'Could not load data.'; return; }
-    items = body.items;
+    if (type === 'slots') {
+      slotsData = body;
+      items = [];
+    } else {
+      items = body.items || [];
+    }
     show(true);
     render();
   }
 
+  function renderSlots() {
+    const slots = slotsData?.slots || {};
+    const total = slotsData?.totalSlots ?? 22;
+    const booked = slotsData?.totalBooked ?? 0;
+    $('#countLine').textContent = `${total - booked} of ${total} slots remaining (${booked} booked)`;
+    $('#filter').hidden = true;
+    $('#csvBtn').hidden = true;
+    $('#tableWrap').hidden = true;
+    $('#slotEditor').hidden = false;
+
+    const grid = $('#slotGrid');
+    grid.replaceChildren();
+    Object.keys(TIER_NAMES).forEach((tier) => {
+      const s = slots[tier] || { total: 0, taken: 0, remaining: 0 };
+      const card = document.createElement('div');
+      card.className = 'slot-card';
+      const lbl = document.createElement('label');
+      lbl.htmlFor = `slot-${tier}`;
+      lbl.textContent = TIER_NAMES[tier];
+      const meta = document.createElement('div');
+      meta.className = 'slot-meta mono';
+      meta.textContent = `Booked: ${s.taken} / ${s.total} · Remaining: ${s.remaining}`;
+      const inp = document.createElement('input');
+      inp.id = `slot-${tier}`;
+      inp.type = 'number';
+      inp.min = '0';
+      inp.max = String(s.total);
+      inp.value = String(s.taken);
+      inp.dataset.tier = tier;
+      card.append(lbl, meta, inp);
+      grid.appendChild(card);
+    });
+  }
+
+  async function saveSlots(resetZero = false) {
+    const taken = {};
+    document.querySelectorAll('#slotGrid input[data-tier]').forEach((inp) => {
+      const val = resetZero ? 0 : Number.parseInt(inp.value, 10);
+      taken[inp.dataset.tier] = Number.isFinite(val) ? Math.max(0, val) : 0;
+      if (resetZero) inp.value = '0';
+    });
+    slotMsg('', 'Saving verified slot counts…');
+    const res = await fetch('/api/admin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ type: 'slots', taken }),
+      cache: 'no-store',
+    });
+    const body = await res.json().catch(() => ({}));
+    if (res.status === 401) { logout('Wrong token.'); return; }
+    if (!res.ok || !body.ok) { slotMsg('err', body.error || 'Could not update slot ledger.'); return; }
+    slotsData = body;
+    renderSlots();
+    slotMsg('ok', resetZero ? 'Reset all tiers to 0 verified bookings.' : 'Slot ledger updated.');
+  }
+
   function render() {
+    if (type === 'slots') {
+      renderSlots();
+      return;
+    }
+    $('#filter').hidden = false;
+    $('#csvBtn').hidden = false;
+    $('#tableWrap').hidden = false;
+    $('#slotEditor').hidden = true;
     const cols = COLS[type];
     const q = $('#filter').value.trim().toLowerCase();
     const rows = q ? items.filter((it) => JSON.stringify(it).toLowerCase().includes(q)) : items;
@@ -113,12 +193,32 @@
   $('#refreshBtn').addEventListener('click', () => load());
   $('#csvBtn').addEventListener('click', csv);
   $('#filter').addEventListener('input', render);
+  $('#saveSlotsBtn').addEventListener('click', () => saveSlots(false).catch(() => slotMsg('err', 'Network error.')));
+  $('#resetSlotsBtn').addEventListener('click', () => saveSlots(true).catch(() => slotMsg('err', 'Network error.')));
   document.querySelectorAll('.admin-tabs button').forEach((b) => b.addEventListener('click', () => {
     type = b.dataset.type;
     document.querySelectorAll('.admin-tabs button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
     $('#filter').value = '';
     load();
   }));
+
+  const themeBtn = $('#themeBtn');
+  if (themeBtn) {
+    const syncTheme = () => {
+      const isDay = document.documentElement.dataset.theme === 'day';
+      themeBtn.textContent = isDay ? '🌙' : '☀️';
+      themeBtn.setAttribute('aria-pressed', String(isDay));
+      themeBtn.setAttribute('aria-label', isDay ? 'Switch to Night Mode' : 'Switch to Day Mode');
+    };
+    syncTheme();
+    themeBtn.addEventListener('click', () => {
+      const isDay = document.documentElement.dataset.theme === 'day';
+      if (isDay) delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = 'day';
+      try { localStorage.setItem('ai_theme', isDay ? 'night' : 'day'); } catch { /* ignore */ }
+      syncTheme();
+    });
+  }
 
   if (token) load().catch(() => show(false)); else show(false);
 })();
