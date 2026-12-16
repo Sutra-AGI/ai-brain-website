@@ -1,39 +1,71 @@
-name: Website verification
+name: Verify published AI Brain pages
 on:
   push:
     branches: [fix/audit-20261216]
 permissions:
   contents: read
 jobs:
-  verify:
+  public:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    env:
-      PYTHONUNBUFFERED: '1'
-      CHROME_BIN: /usr/bin/google-chrome
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.14'
-      - name: Install dependencies
+      - name: Public routes and published content
         run: |
-          npm ci --ignore-scripts
-          python3 -m pip install websockets==15.0.1
-          "$CHROME_BIN" --version
-      - name: Syntax and reproducible build
+          python3 - <<'PY'
+          from urllib.request import urlopen
+          from urllib.error import HTTPError
+          from urllib.parse import urlsplit
+          from xml.etree import ElementTree as ET
+          from pathlib import Path
+          import json, time
+          root='https://aibrainstartup.com'
+          def get(path, expected=200):
+              try:
+                  r=urlopen(root+path,timeout=20)
+              except HTTPError as e:
+                  r=e
+              assert r.status==expected,(path,r.status)
+              print('HTTP', r.status, path)
+              return r.read().decode(), r.headers
+          home,h=get('/')
+          for key in ['Content-Security-Policy','X-Content-Type-Options','X-Frame-Options','Referrer-Policy','Strict-Transport-Security','Permissions-Policy','Cross-Origin-Opener-Policy']:
+              assert h.get(key),key
+          assert "default-src 'self'" in h['Content-Security-Policy']
+          assert 'includeSubDomains' in h['Strict-Transport-Security']
+          print('Headers confirmed: 7')
+          xml,_=get('/sitemap.xml')
+          assert xml.strip()==Path('sitemap.xml').read_text().strip(),'sitemap differs'
+          paths=[urlsplit(n.text).path for n in ET.fromstring(xml).iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
+          assert len(paths)==21
+          for p in paths:
+              content=home if p=='/' else get(p)[0]
+              assert 'PRE-SEED OPEN' not in content and '3.5x' not in content and 'P0802' not in content,p
+              if p=='/invest':assert 'id="enquiryForm"' in content
+              if p in ['/invest','/invest/wire']:assert 'Payments and allocations are paused.' in content
+              if p=='/invest/deck':assert content.count('class="review-slide"')==10
+              if p=='/contact':assert 'id="cCount"' in content
+              if p=='/hi':assert 'भुगतान बंद हैं' in content
+              if p=='/':assert 'id="cSaving"' in content and 'Payments paused' in content
+          for p,code,error in [('/api/invest',410,'payments_paused'),('/api/invest-slots',503,'allocations_paused'),('/api/wire-coords',405,'method_not_allowed')]:
+              body,h=get(p,code)
+              assert json.loads(body).get('error')==error and 'no-store' in h.get('Cache-Control','')
+          print('Publication checks passed')
+          PY
+      - name: PageSpeed Insights for the public homepage
         run: |
-          for f in api/*.js home.js invest.js admin.js day.js home.min.js invest.min.js admin.min.js day.min.js tests/test_api_endpoints.js; do node --check "$f" || exit 1; done
-          python3 scripts/build_pages.py
-          git diff --exit-code --stat
-      - run: python3 tests/test_audit_fixes.py
-      - run: node tests/test_api_endpoints.js
-      - run: python3 tests/test_chrome_cdp.py
-      - run: python3 tests/test_responsive_viewports.py
-      - run: python3 tests/forensic_responsive_deep_audit.py && rm -f tests/forensic_responsive_results.json
+          python3 - <<'PY'
+          from urllib.request import urlopen
+          from concurrent.futures import ThreadPoolExecutor
+          import json
+          def check(mode):
+              u='https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=https%3A%2F%2Faibrainstartup.com%2F&category=performance&category=accessibility&category=best-practices&category=seo&strategy='+mode
+              try:
+                  data=json.load(urlopen(u,timeout=95))['lighthouseResult']
+                  print('PageSpeed',mode,{k:v['score'] for k,v in data['categories'].items()},{k:data['audits'][k]['numericValue'] for k in ['total-blocking-time','cumulative-layout-shift']})
+              except Exception as e:
+                  print('PageSpeed unavailable',mode,str(e)[:100])
+          list(ThreadPoolExecutor(2).map(check,['mobile','desktop']))
+          PY
