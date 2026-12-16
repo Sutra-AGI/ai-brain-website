@@ -115,7 +115,7 @@ async def audit_page_viewport(ws, page_url, vp, req_id):
     (() => {
         const vw = window.innerWidth;
         if (['/', '/hi.html', '/day.html'].includes(location.pathname) &&
-            (document.querySelectorAll('.hero-grid .hero-actions .btn').length !== 2 ||
+            (document.querySelectorAll('.hero-grid .hero-actions .btn').length !== (location.pathname === '/day.html' ? 3 : 2) ||
             !document.querySelector('.hero-grid .hero-title') || !document.querySelector('.hero-grid .hero-sub'))) {
             throw new Error('Missing hero targets');
         }
@@ -273,6 +273,8 @@ async def audit_page_viewport(ws, page_url, vp, req_id):
     """
 
     res = await call("Runtime.evaluate", {"expression": eval_script, "returnByValue": True})
+    if res.get("exceptionDetails"):
+        raise RuntimeError(f"{page_url} at {width}px: {res['exceptionDetails']}")
     val = res.get("result", {}).get("value", {}) if "result" in res else res.get("value", {})
     if val.get("url") != page_url or val.get("vw") != width or not val.get("totalElements"):
         raise RuntimeError(f"Incomplete measurement for {page_url} at {width}px: {val}")
