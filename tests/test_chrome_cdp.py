@@ -3,7 +3,6 @@ import asyncio
 import os
 import http.server
 import json
-import socketserver
 import subprocess
 import threading
 import time
@@ -16,7 +15,7 @@ CHROME = os.environ.get("CHROME_BIN", "/Applications/Google Chrome.app/Contents/
 
 def start_http_server():
     Handler = http.server.SimpleHTTPRequestHandler
-    with socketserver.TCPServer(('127.0.0.1', PORT), Handler) as httpd:
+    with http.server.ThreadingHTTPServer(('127.0.0.1', PORT), Handler) as httpd:
         httpd.serve_forever()
 
 async def test_page_cdp(ws_url, page_url):
@@ -35,7 +34,7 @@ async def test_page_cdp(ws_url, page_url):
         warnings = []
         start_time = time.time()
         
-        while time.time() - start_time < 3.5:
+        while time.time() - start_time < 15:
             try:
                 msg = await asyncio.wait_for(ws.recv(), timeout=0.8)
                 data = json.loads(msg)
@@ -62,6 +61,8 @@ async def test_page_cdp(ws_url, page_url):
             checks = """
             (() => {
               const find = s => document.querySelector(s);
+              if (document.readyState !== 'complete' || location.href !== EXPECTED_URL)
+                return 'Incomplete page navigation';
               const p = location.pathname;
               if (p === '/' || p === '/day.html') {
                 const assumed = find('#cSaving');
@@ -91,7 +92,7 @@ async def test_page_cdp(ws_url, page_url):
             })()
             """
             await ws.send(json.dumps({"id": 5, "method": "Runtime.evaluate",
-                                      "params": {"expression": checks, "returnByValue": True}}))
+                                      "params": {"expression": checks.replace('EXPECTED_URL', json.dumps(page_url)), "returnByValue": True}}))
             while True:
                 reply = json.loads(await asyncio.wait_for(ws.recv(), timeout=5))
                 if reply.get("id") == 5:

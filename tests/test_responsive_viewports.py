@@ -3,7 +3,6 @@ import asyncio
 import os
 import http.server
 import json
-import socketserver
 import subprocess
 import threading
 import time
@@ -56,9 +55,17 @@ PAGES = [
     f"http://127.0.0.1:{PORT}/resume.html"
 ]
 
+async def wait_for_load(ws):
+    # Chrome can pre-connect several sockets. Wait for navigation, then allow layout to settle.
+    async with asyncio.timeout(15):
+        while True:
+            if json.loads(await ws.recv()).get("method") == "Page.loadEventFired":
+                return
+
+
 def start_http_server():
     Handler = http.server.SimpleHTTPRequestHandler
-    with socketserver.TCPServer(('127.0.0.1', PORT), Handler) as httpd:
+    with http.server.ThreadingHTTPServer(('127.0.0.1', PORT), Handler) as httpd:
         httpd.serve_forever()
 
 async def check_overflow(ws, width, height):
@@ -134,6 +141,7 @@ async def main():
                 page_name = page.split(f":{PORT}")[1]
                 print(f"\n--- Checking Viewports on {page_name} ---")
                 await ws.send(json.dumps({"id": 3, "method": "Page.navigate", "params": {"url": page}}))
+                await wait_for_load(ws)
                 await asyncio.sleep(0.6)
 
                 page_overflows = 0

@@ -19,7 +19,6 @@ import os
 import http.server
 import json
 import pathlib
-import socketserver
 import subprocess
 import threading
 import time
@@ -78,11 +77,18 @@ PAGES = [
     "/invest/disclosures.html"
 ]
 
+async def wait_for_load(ws):
+    # Chrome can pre-connect several sockets. Wait for navigation, then allow layout to settle.
+    async with asyncio.timeout(15):
+        while True:
+            if json.loads(await ws.recv()).get("method") == "Page.loadEventFired":
+                return
+
+
 def start_http_server():
     os.chdir(ROOT)
-    socketserver.TCPServer.allow_reuse_address = True
     Handler = http.server.SimpleHTTPRequestHandler
-    with socketserver.TCPServer(('127.0.0.1', PORT), Handler) as httpd:
+    with http.server.ThreadingHTTPServer(('127.0.0.1', PORT), Handler) as httpd:
         httpd.serve_forever()
 
 async def audit_page_viewport(ws, page_url, vp, req_id):
@@ -332,6 +338,7 @@ async def run_forensic_suite():
                 # Initial load of page
                 await ws.send(json.dumps({"id": req_id, "method": "Page.navigate", "params": {"url": page_url}}))
                 req_id += 1
+                await wait_for_load(ws)
                 await asyncio.sleep(1.2)
 
                 # Ensure reveals trigger
