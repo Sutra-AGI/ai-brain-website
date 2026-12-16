@@ -16,13 +16,14 @@ export async function POST(request) {
     console.error('[contact] rate-limit check failed', e); // fail open: never block real users on a limiter error
   }
 
-  const name = String(data?.name || '').trim().slice(0, 120);
+  const name = String(data?.name || '').trim();
   const email = String(data?.email || '').trim().toLowerCase();
   const topic = TOPICS.has(data?.topic) ? data.topic : 'Other';
-  const message = String(data?.message || '').trim().slice(0, 4000);
+  const message = String(data?.message || '').trim();
 
-  if (name.length < 2) return json(400, { ok: false, error: 'invalid_name' });
+  if (name.length < 2 || name.length > 120) return json(400, { ok: false, error: 'invalid_name' });
   if (!EMAIL_RE.test(email)) return json(400, { ok: false, error: 'invalid_email' });
+  if (message.length > 4000) return json(400, { ok: false, error: 'message_too_long' });
   if (message.length < 10) return json(400, { ok: false, error: 'invalid_message' });
 
   const now = new Date();

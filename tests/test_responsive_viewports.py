@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import asyncio
+import os
 import http.server
 import json
 import socketserver
@@ -11,7 +12,7 @@ import websockets
 
 PORT = 3366
 CDP_PORT = 9223
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME = os.environ.get("CHROME_BIN", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 
 VIEWPORTS = [
     (320, 568, "iPhone SE 1st gen"),
@@ -92,6 +93,7 @@ async def check_overflow(ws, width, height):
             val = data.get("result", {}).get("result", {}).get("value", {})
             scroll_w = val.get("scrollWidth", 0)
             inner_w = val.get("innerWidth", 0)
+            assert inner_w == width and scroll_w > 0, (width, val)
             overflow = scroll_w > inner_w
             return overflow, scroll_w, inner_w
 
@@ -150,7 +152,7 @@ async def main():
             if all_passed:
                 print("RESPONSIVE VERIFICATION PASSED 100% (ZERO OVERFLOW ACROSS ALL 12 VIEWPORTS)")
             else:
-                print("RESPONSIVE ISSUES DETECTED")
+                raise SystemExit("RESPONSIVE ISSUES DETECTED")
             print("==================================================")
     finally:
         chrome_proc.terminate()

@@ -11,7 +11,11 @@
       ['name', 'Name'],
       ['email', 'Email'],
       ['phone', 'Phone'],
-      ['country', 'Country'],
+      ['id', 'Reference'],
+      ['taxResidence', 'Declared tax residence'],
+      ['networkCountry', 'Network country'],
+      ['country', 'Legacy country (unverified)'],
+      ['message', 'Enquiry'],
       ['entity', 'Entity'],
       ['tier', 'Tier'],
       ['amount', 'Amount'],
@@ -52,6 +56,19 @@
     const res = await fetch(`/api/admin?type=${type}`, { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
     const body = await res.json().catch(() => ({}));
     if (res.status === 401) { logout('Wrong token.'); return; }
+    if (type === 'slots' && body.error === 'ledger_uninitialized') {
+      slotsData = { uninitialized: true };
+      show(true);
+      renderSlots();
+      return;
+    }
+    if (type === 'slots' && !body.ok && res.status !== 401 && res.status !== 429 && body.error !== 'admin_not_configured') {
+      slotsData = null;
+      $('#slotEditor').hidden = true;
+      $('#tableWrap').hidden = true;
+      $('#countLine').textContent = 'Availability unknown. Reload to retry.';
+      return;
+    }
     if (res.status === 503) { logout('Admin is not configured: set ADMIN_TOKEN (16+ characters) in Vercel and redeploy.'); return; }
     if (res.status === 429) { logout('Too many attempts. Try again in a minute.'); return; }
     if (!res.ok || !body.ok) { $('#countLine').textContent = 'Could not load data.'; return; }
@@ -66,10 +83,11 @@
   }
 
   function renderSlots() {
-    const slots = slotsData?.slots || {};
+    if (!slotsData) return;
+    const slots = slotsData.slots || {};
     const total = slotsData?.totalSlots ?? 22;
     const booked = slotsData?.totalBooked ?? 0;
-    $('#countLine').textContent = `${total - booked} of ${total} slots remaining (${booked} booked)`;
+    $('#countLine').textContent = slotsData.uninitialized ? 'No ledger yet. Verify all counts before saving.' : `${total - booked} of ${total} slots remaining (${booked} booked)`;
     $('#filter').hidden = true;
     $('#csvBtn').hidden = true;
     $('#tableWrap').hidden = true;
@@ -78,7 +96,7 @@
     const grid = $('#slotGrid');
     grid.replaceChildren();
     Object.keys(TIER_NAMES).forEach((tier) => {
-      const s = slots[tier] || { total: 0, taken: 0, remaining: 0 };
+      const s = slots[tier] || { total: { '15k': 10, '25k': 6, '50k': 4, '100k': 2 }[tier], taken: '', remaining: '' };
       const card = document.createElement('div');
       card.className = 'slot-card';
       const lbl = document.createElement('label');
@@ -86,7 +104,7 @@
       lbl.textContent = TIER_NAMES[tier];
       const meta = document.createElement('div');
       meta.className = 'slot-meta mono';
-      meta.textContent = `Booked: ${s.taken} / ${s.total} · Remaining: ${s.remaining}`;
+      meta.textContent = slotsData.uninitialized ? 'Awaiting verified counts' : `Booked: ${s.taken} / ${s.total} · Remaining: ${s.remaining}`;
       const inp = document.createElement('input');
       inp.id = `slot-${tier}`;
       inp.type = 'number';
@@ -100,6 +118,12 @@
   }
 
   async function saveSlots(resetZero = false) {
+    if (!slotsData) return;
+    const fields = [...document.querySelectorAll('#slotGrid input[data-tier]')];
+    if (!resetZero && (fields.length !== 4 || fields.some(f => !f.value || !f.validity.valid))) {
+      slotMsg('err', 'Enter a valid count for each tier.');
+      return;
+    }
     const taken = {};
     document.querySelectorAll('#slotGrid input[data-tier]').forEach((inp) => {
       const val = resetZero ? 0 : Number.parseInt(inp.value, 10);
@@ -133,7 +157,7 @@
     const cols = COLS[type];
     const q = $('#filter').value.trim().toLowerCase();
     const rows = q ? items.filter((it) => JSON.stringify(it).toLowerCase().includes(q)) : items;
-    const typeLabel = type === 'waitlist' ? 'signups' : (type === 'contact' ? 'messages' : 'allocations');
+    const typeLabel = type === 'waitlist' ? 'signups' : (type === 'contact' ? 'messages' : 'investor records');
     $('#countLine').textContent = `${rows.length} of ${items.length} ${typeLabel}`;
     const thead = $('#table thead'), tbody = $('#table tbody');
     thead.replaceChildren(); tbody.replaceChildren();

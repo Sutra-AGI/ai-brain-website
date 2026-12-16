@@ -65,8 +65,8 @@ def nav(active):
     </div>
   </header>
   <div class="mobile-panel" id="mobilePanel" inert>
-    {mlinks}
     <a href="/#waitlist" class="btn btn-primary">Get early access →</a>
+    {mlinks}
   </div>
 '''
 
@@ -183,7 +183,7 @@ ABOUT = hero("About", "Leadership &amp; company",
             <article class="card pillar reveal d2">
               <span class="eyebrow-mono">02 / Value</span>
               <h3>Lower cost, better recall</h3>
-              <p>Designed to cut redundant API token spend (target: ~91%) with sub-15ms graph traversals — a defensible deep-tech layer for AI infrastructure.</p>
+              <p>The design targets 91% fewer redundant input tokens and p99 recall below 15 ms. Measurements are pending.</p>
             </article>
             <article class="card pillar reveal d3">
               <span class="eyebrow-mono">03 / Roadmap 2026–28</span>
@@ -521,7 +521,7 @@ CONTACT = hero("Contact", "Get in touch",
                   <option>Other</option>
                 </select>
               </div>
-              <div class="f full"><label for="cBody">Message</label><textarea id="cBody" name="message" placeholder="Briefly describe what you need…" required></textarea></div>
+              <div class="f full"><label for="cBody">Message (10–4,000 characters)</label><output id="cCount" for="cBody">0 / 4000</output><textarea id="cBody" aria-describedby="cCount" name="message" placeholder="Briefly describe what you need…" required></textarea></div>
             </div>
             <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label for="cCompany">Company</label><input id="cCompany" name="company" type="text" tabindex="-1" autocomplete="off"></div>
             <div class="form-foot">
@@ -562,7 +562,7 @@ CONTACT_P = '<p>Email <a href="mailto:team@aibrainstartup.com">team@aibrainstart
 
 PRIVACY = legal("Privacy policy", 'Privacy <span class="serif">policy</span>.', [
     ("Who we are", "<p>aibrainstartup.com is operated by AI BRAIN STARTUPS, a micro enterprise registered with the Government of India (Udyam UDYAM-RJ-05-0067280), Rajasthan, India. In this policy “we” means AI BRAIN STARTUPS.</p>"),
-    ("What we collect", "<p>We only collect what you send us:</p><ul><li><strong>Waitlist:</strong> your email address and the role you select.</li><li><strong>Contact form:</strong> your name, email address, inquiry type and message.</li><li><strong>With each submission:</strong> the time, your approximate country (derived by our hosting provider from your IP address), your browser’s user-agent string and the page you came from.</li><li><strong>Abuse protection:</strong> a one-way hash of your IP address, kept for rate limiting and deleted automatically within about 24 hours.</li></ul><p>We do not store your raw IP address with your submission.</p>"),
+    ("What we collect", "<p>We collect information you submit and limited request metadata. Investor enquiries include a name, email, question, optional tax residence and a separate network country when available. See the <a href=\"/invest/policy\">enquiry privacy notice</a>.</p><ul><li><strong>Waitlist:</strong> your email address and the role you select.</li><li><strong>Contact form:</strong> your name, email address, inquiry type and message.</li><li><strong>With each submission:</strong> the time, your approximate country (derived by our hosting provider from your IP address), your browser’s user-agent string and the page you came from.</li><li><strong>Abuse protection:</strong> a one-way hash of your IP address, kept for rate limiting and deleted automatically within about 24 hours.</li></ul><p>We do not store your raw IP address with your submission.</p>"),
     ("Cookies and analytics", "<p>This website does not set cookies and uses no advertising trackers or third-party scripts or fonts. We use <strong>Vercel Web Analytics</strong>, which is cookie-free and records aggregated page views (page, referrer, country, device type) without identifying individual visitors. Our hosting provider also keeps short-lived technical request logs for security and reliability.</p>"),
     ("Why we use it", "<p>To give you early access and send updates about AI Brain, to reply to your messages, and to protect the site from spam and abuse. We do not sell or rent your personal data.</p>"),
     ("Where it is stored", "<p>The site and its forms are hosted by Vercel Inc. Submissions are stored in a private Vercel Blob store located in the United States (Washington, D.C. region), accessible only to us. When a new submission arrives we may send ourselves an email notification through Resend (Resend Inc., United States). Data is encrypted in transit (TLS) and at rest by the providers.</p>"),
@@ -945,7 +945,7 @@ ART_TOKEN_MATH = article_hero(
         <h2>3. Bounded Associative Subgraph Model (Design Target)</h2>
         <p>Under a structured graph retrieval policy, each query pays only for system framing plus a bounded <code class="mono">k</code>-node subgraph serialized concisely:</p>
         <div class="formula">T_graph(N) = N * (S_sys + K_nodes * L_node + Q_turn)   [O(N) cumulative vs O(N^2) replay]</div>
-        <p>For illustration in our <a href="/#calculator" class="accent">homepage savings model</a> (150 files, 850 tokens/file baseline, 80 daily queries across 5 developers): naive full-file re-send touches roughly <code class="mono">1.53B</code> input tokens/month, whereas retrieving compact subgraphs targets up to <strong>~91% redundant token reduction</strong> depending on query graph fan-out.</p>
+        <p>The <a href="/#calculator" class="accent">homepage estimator</a> starts with 150 files × 850 tokens × 80 prompts per developer daily × 5 developers × 30 days = 1.53 billion input tokens a month. At $3 per million, an assumed 50% reduction would save $2,295 in input charges before retrieval and storage. Both assumptions can be adjusted. The separate 91% reduction in redundant input tokens is a design goal awaiting evaluation.</p>
         <p><em>Honesty note:</em> Actual production savings vary by workload sparsity, cache hit rate (prompt caching), and embedding frequency. See <a href="/benchmarks" class="accent">/benchmarks</a> for our planned reproducible measurement methodology.</p>
 ''' + AUTHOR_BOX + '''
       </div>
@@ -1021,7 +1021,11 @@ for page in ("index.html", "hi.html", "day.html", "resume.html", "admin.html", "
 import datetime
 
 def git_lastmod(rel_path, fallback):
+    # The generator runs before commit. Do not attribute revised pages to the previous commit.
     try:
+        if subprocess.run(["git", "diff", "--quiet", "HEAD", "--", rel_path],
+                          cwd=ROOT, stderr=subprocess.DEVNULL).returncode == 1:
+            return fallback
         out = subprocess.check_output(
             ["git", "log", "-1", "--format=%cs", "--", rel_path],
             cwd=ROOT, text=True, stderr=subprocess.DEVNULL

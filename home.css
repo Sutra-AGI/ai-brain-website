@@ -638,7 +638,7 @@ main, .footer { position: relative; z-index: 1; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1024px) {
-  .hero-grid { grid-template-columns: 1fr; gap: 72px; }
+  .hero-grid { grid-template-columns: minmax(0,1fr); gap: 72px; }
   .console { transform: none; }
   .console-wrap { max-width: 560px; }
   .scroll-cue { display: none; }
@@ -1073,4 +1073,20 @@ html[data-theme="day"] .callout {
 html[data-theme="day"] .callout code { background: rgba(15, 23, 42, 0.08); }
 html[data-theme="day"] .cursor-glow {
   background: radial-gradient(circle, rgba(39, 100, 0, 0.06), transparent 60%);
+}
+
+/* A grid item's intrinsic width can exceed the visible viewport even with overflow hidden. */
+.hero-grid > *, .hero-grid .console-wrap, .hero-grid .console { min-width: 0; max-width: 100%; }
+.hero :is(.hero-sub, .hero-title, .hero-invest-pill, .hero-actions, .hero-meta) { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.hero-actions .btn, .hero-meta span, .hero-invest-pill .pill-text { max-width: 100%; white-space: normal; }
+@media (max-width: 420px) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .hero-grid .hero-title, html[lang="hi"] .hero-grid .hero-title { font-size: clamp(2rem, 11vw, 2.85rem); }
+  .hero-actions { flex-wrap: wrap; }
+  .hero-actions .btn { width: 100%; padding-inline: 10px; text-align: center; }
+  .hero .console-head, .hero .console-foot, .hero .console-stats { flex-wrap: wrap; }
+  .hero .console-head { gap: 6px; }
+  .calc > *, .calc-in .field { min-width: 0; }
+  .calc .out-row, .calc-in label { flex-wrap: wrap; gap: 4px; }
+  .calc input[type="range"] { min-width: 0; max-width: 100%; }
 }

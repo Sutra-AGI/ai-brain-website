@@ -1,3 +1,10 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { saveEnquiry } from '../api/invest.js';
+import { GET as getPublicSlots, updateSlotsState } from '../api/invest-slots.js';
+
+// Never send test submissions to a configured store or mail provider.
+for (const key of ['BLOB_READ_WRITE_TOKEN','RESEND_API_KEY','ADMIN_TOKEN','NOTIFY_EMAIL']) delete process.env[key];
 import { getSlotsState, TOTAL_SLOTS } from '../api/invest-slots.js';
 import { POST as wireCoordsPost } from '../api/wire-coords.js';
 import { POST as investPost } from '../api/invest.js';
@@ -15,32 +22,63 @@ function makeReq(path, body, origin = 'https://aibrainstartup.com', headers = {}
 
 async function test() {
   console.log('Testing api/invest-slots.js logic...');
-  const state = await getSlotsState();
-  if (!state.ok) throw new Error('State ok is false');
-  if (state.totalSlots !== 22) throw new Error(`Expected 22 total slots, got ${state.totalSlots}`);
-  if (state.valuationCapUSD !== 4000000) throw new Error('Expected 4M valuation cap');
-  if (state.targetRoundUSD !== 700000) throw new Error('Expected 700K target');
-  for (const tier of Object.keys(TOTAL_SLOTS)) {
-    if (!state.slots[tier]) throw new Error(`Missing tier ${tier}`);
-    if (state.slots[tier].total !== TOTAL_SLOTS[tier]) throw new Error(`Mismatch in tier total for ${tier}`);
+  const taken = { '15k': 1, '25k': 2, '50k': 0, '100k': 2 };
+  const state = await getSlotsState(async () => ({ taken }));
+  assert.equal(state.totalSlots, 22);
+  assert.equal(state.totalRemaining, 17);
+  for (const [key, total] of Object.entries(TOTAL_SLOTS)) {
+    assert.equal(state.slots[key].remaining, total - taken[key]);
   }
-
-  // Test POST /api/wire-coords origin and verification gates
-  const badOriginRes = await wireCoordsPost(makeReq('/api/wire-coords', { verified: true, elapsed: 1000 }, 'https://evil.example'));
-  if (badOriginRes.status !== 403) throw new Error(`Expected 403 on bad origin, got ${badOriginRes.status}`);
-
-  const unverifiedRes = await wireCoordsPost(makeReq('/api/wire-coords', { verified: false, elapsed: 1000 }));
-  if (unverifiedRes.status !== 400) throw new Error(`Expected 400 on unverified request, got ${unverifiedRes.status}`);
-
-  const okWireRes = await wireCoordsPost(makeReq('/api/wire-coords', { verified: true, elapsed: 1200 }));
-  const wireBody = await okWireRes.json();
-  if (okWireRes.status !== 200 || !wireBody.ok || wireBody.accountNumber !== '40318275832') {
-    throw new Error('Expected valid wire coordinates on verified same-origin request');
+  const fail = async () => { throw new Error('simulated outage'); };
+  for (const read of [fail, async () => null, async () => ({}),
+    async () => ({taken: {...taken, '15k': 11}}), async () => ({taken: {'15k': 1}})]) {
+    const result = await getSlotsState(read);
+    assert.equal(result.ok, false);
+    assert.equal(result.totalRemaining, undefined);
   }
-
+  let writes = 0;
+  await assert.rejects(updateSlotsState(taken, fail, async () => { writes++; }));
+  assert.equal(writes, 0);
+  assert.equal((await getPublicSlots()).status, 503);
+  assert.equal((await wireCoordsPost(makeReq('/api/wire-coords', {}, 'https://invalid.example'))).status, 403);
+  for (const verified of [false, true]) {
+    const response = await wireCoordsPost(makeReq('/api/wire-coords', {verified, elapsed: 3000}));
+    assert.equal(response.status, 410);
+    assert.deepEqual(await response.json(), {ok:false, error:'payments_paused'});
+  }
+  const enquiry = {kind:'enquiry', name:'Test User', email:'test@example.com', country:'IN',
+    message:'Question about product plans', requestId: randomUUID(), elapsed:3000};
+  for (const body of [{tier:'15k'}, {...enquiry, utr:'example'}, {...enquiry, amount:100}]) {
+    assert.equal((await investPost(makeReq('/api/invest',body))).status, 410);
+  }
+  const keys = [];
+  const network = {country:'GB'};
+  let saved, notice;
+  const store = async (key, record) => { keys.push(key); if (keys.length === 1) throw new Error(); saved = record; };
+  const alert = async (subject, metadata) => { notice = metadata; return true; };
+  const receipt = await saveEnquiry(enquiry, network, store, alert);
+  assert.equal(receipt.status, 201);
+  assert.equal(saved.taxResidence,'IN');
+  assert.equal(saved.networkCountry,'GB');
+  assert.equal(saved.status,'enquiry_received');
+  assert.equal(keys.length,2);
+  assert.equal(keys[0],keys[1]);
+  assert.equal(saved.id, (await receipt.json()).id);
+  assert.equal(saved.id, notice.Reference);
+  const failed = await saveEnquiry(enquiry, network, fail, alert);
+  assert.equal(failed.status, 503);
+  assert.equal((await failed.json()).id, saved.id);
+  assert.deepEqual(notice, {Reference:saved.id, Status:'not_saved'});
+  assert.equal((await saveEnquiry(enquiry, network, store, fail)).status,201);
+  assert.equal((await saveEnquiry({...enquiry, message:'x'.repeat(2001)}, network, store, fail)).status,400);
+  const contact = message => contactPost(makeReq('/api/contact', {name:'Test User',email:'test@example.com',message,elapsed:3000}));
+  assert.equal((await contact('a'.repeat(4000))).status,503);
+  const tooLong = await contact('a'.repeat(4001));
+  assert.equal(tooLong.status,400);
+  assert.equal((await tooLong.json()).error,'message_too_long');
   // Test honest 503 failure when storage & email both unavailable in isolated local run
   for (const [name, fn, payload] of [
-    ['invest', investPost, { name: 'Test Investor', email: 'investor@example.com', tier: '50k', amount: '50,000', elapsed: 3000 }],
+    ['invest', investPost, enquiry],
     ['waitlist', waitlistPost, { email: 'dev@example.com', role: 'developer', elapsed: 3000 }],
     ['contact', contactPost, { name: 'Dev User', email: 'dev@example.com', message: 'Testing delivery integrity check', elapsed: 3000 }],
   ]) {

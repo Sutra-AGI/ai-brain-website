@@ -15,9 +15,9 @@ Authoritative engineering guide for OpenAI Codex (CLI / Web), Antigravity, and o
 - **Serverless Vercel Functions (`api/`):**
   - `api/_lib.js`: origin allowlist (`originAllowed`, `readJson`), bot filter (`looksLikeBot`), IP burst + Blob hourly rate limiting (`rateLimited`), private Blob JSON I/O (`readPrivate`, `savePrivate`), Resend alert (`notify`).
   - `api/waitlist.js` (`POST /api/waitlist`) & `api/contact.js` (`POST /api/contact`): save to private Blob and fall back to Resend email (`notify`); return HTTP `503` if both fail.
-  - `api/invest.js` (`POST /api/invest`, `GET /api/invest`): logs investor request with `status: 'pending_verification'` + email notification; returns `503` if both fail. **Must never decrement slot counts.**
-  - `api/invest-slots.js` (`GET /api/invest-slots`): returns live 22-slot round state; exports `updateSlotsState(nextTaken)` for admin-only verified slot updates.
-  - `api/wire-coords.js` (`POST /api/wire-coords`): serves State Bank of India settlement wire coordinates strictly on verified, same-origin, rate-limited `POST` requests.
+  - Public investment payments and allocations are paused. POST /api/invest accepts general enquiries only. A receipt requires successful private persistence. Keep tax residence separate from the network country.
+  - /api/invest-slots is unavailable to the public. Only the authenticated admin may read and update the private ledger. Missing or invalid data is not proof of availability.
+  - /api/wire-coords returns 410 for legacy requests. Do not return banking data.
   - `api/admin.js` (`GET / POST /api/admin`): `ADMIN_TOKEN` bearer-auth endpoint for viewing `waitlist`, `contact`, `invest`, and managing verified `slots` (`Slot Ledger`).
   - `api/cleanup.js` (`GET /api/cleanup`): Vercel Cron cleanup (`CRON_SECRET`) deleting `ratelimit/` blobs > 24h old.
 
@@ -33,10 +33,10 @@ It runs `scripts/minify.py` (`*.min.css` / `*.min.js` + `node --check`), updates
   - Current early bootstrap inline script on all interactive HTML pages:
     `<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('ai_theme')==='day')document.documentElement.dataset.theme='day'}catch(e){}</script>`
   - Its CSP hash in `vercel.json` is `'sha256-g4bz/xvgx4AKUbV0NOcUtvdepZ+IPJGBPKzT3fHkazA='`. If you ever modify that inline script, recompute its base64 SHA-256 hash and update `Content-Security-Policy` in `vercel.json` (and remember Python `.format()` escaping `{{`/`}}` in `scripts/build_pages.py`).
-- **Zero Static Bank Secrets:** Never commit or write raw account numbers, IFSC, or SWIFT strings (`40318275832`, `SBIN0015203`, `SBININBB`, `SBININBB154`) in any `.html` file (`tests/test_audit_fixes.py` fails on any leak). All wire coordinates must load dynamically via `POST /api/wire-coords`.
+- **No bank details:** Never include payment instructions or banking identifiers in public responses or client assets.
 - **Slot Ledger Integrity:** Public `POST /api/invest` and client JS (`invest.js`) must never mutate slot counts or persist slot overrides in `localStorage`. Keep `#bankVerifyPrompt` and `<noscript>` in `invest.html` and `invest/wire.html`.
 - **Locked Product Decisions (Do Not Revert):**
-  - Hero (`index.html`, `hi.html`): keep ONLY the `PRE-SEED OPEN` pill and 2 CTAs (`Invest in Pre-Seed →`, `View pitch deck`).
+  - Hero (index.html, hi.html) keeps the pre-seed payment pause notice and two links for information and the pitch deck.
   - `/invest` tier names must remain **`Founding Angel`**, **`Syndicate Partner`**, **`Strategic Anchor`**, **`Sovereign Partner`**, linking directly to `/invest/wire?tier=15k|25k|50k|100k`.
   - Keep global `#themeBtn` Day/Night toggle (`[data-theme="day"]` light editorial mode, Night default for zero CLS impact).
   - Keep `hi.html` linking `href="/invest/terms"`, `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload` in `vercel.json`, and `X-Robots-Tag: noindex, nofollow` on `/day`, `/day.html`, `/admin`, `/404`, `/404.html`.

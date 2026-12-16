@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import asyncio
+import os
 import http.server
 import json
 import socketserver
@@ -11,7 +12,7 @@ import websockets
 
 PORT = 3355
 CDP_PORT = 9222
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME = os.environ.get("CHROME_BIN", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 
 def start_http_server():
     Handler = http.server.SimpleHTTPRequestHandler
@@ -29,6 +30,7 @@ async def test_page_cdp(ws_url, page_url):
         # Navigate
         await ws.send(json.dumps({"id": 4, "method": "Page.navigate", "params": {"url": page_url}}))
         
+        loaded = False
         errors = []
         warnings = []
         start_time = time.time()
@@ -39,6 +41,8 @@ async def test_page_cdp(ws_url, page_url):
                 data = json.loads(msg)
                 method = data.get("method", "")
                 
+                if method == "Page.loadEventFired":
+                    loaded = True
                 if method == "Runtime.exceptionThrown":
                     err = data["params"]["exceptionDetails"]
                     text = err.get("text", "") + " " + err.get("exception", {}).get("description", "")
@@ -53,6 +57,8 @@ async def test_page_cdp(ws_url, page_url):
             except asyncio.TimeoutError:
                 break
                 
+        if not loaded:
+            errors.append("Page did not load")
         if errors:
             print(f"❌ Errors found on {page_url}:")
             for e in errors:
@@ -129,7 +135,7 @@ async def main():
         if all_passed:
             print("ALL PAGES PASSED HEADLESS CHROME BROWSER TESTING!")
         else:
-            print("SOME PAGES HAD ERRORS")
+            raise SystemExit("SOME PAGES HAD ERRORS")
         print("==================================================")
     finally:
         chrome_proc.terminate()

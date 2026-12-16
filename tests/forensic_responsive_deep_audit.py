@@ -15,6 +15,7 @@ Metrics checked:
 """
 
 import asyncio
+import os
 import http.server
 import json
 import os
@@ -28,7 +29,7 @@ import websockets
 
 PORT = 3395
 CDP_PORT = 9255
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME = os.environ.get("CHROME_BIN", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # 16 standard and edge-case device viewports
@@ -119,7 +120,18 @@ async def audit_page_viewport(ws, page_url, vp, req_id):
         const body = document.body;
 
         const scrollW = Math.max(docEl.scrollWidth, body ? body.scrollWidth : 0);
-        const hasOverflow = scrollW > vw + 1; // 1px threshold for sub-pixel anti-aliasing
+        // Check the boxes themselves even when the page hides horizontal overflow.
+        const clipped = [];
+        const targets = '.hero-grid .hero-title, .hero-grid .hero-sub, .hero-grid .hero-actions .btn, .hero-grid .hero-invest-pill, .code .copy-btn';
+        for (const el of document.querySelectorAll(targets)) {
+            const r = el.getBoundingClientRect();
+            const parent = el.closest('.code')?.getBoundingClientRect();
+            if (!r.width || r.left < -1 || r.right > vw + 1 || el.scrollWidth > el.clientWidth + 1 ||
+                (parent && (r.left < parent.left - 1 || r.right > parent.right + 1))) {
+                clipped.push([el.className, r.left, r.right, el.scrollWidth, el.clientWidth]);
+            }
+        }
+        const hasOverflow = scrollW > vw + 1 || clipped.length > 0; // 1px threshold for sub-pixel anti-aliasing
 
         // Find offending overflow elements if any
         const overflowingElements = [];
@@ -235,7 +247,7 @@ async def audit_page_viewport(ws, page_url, vp, req_id):
             vw,
             vh,
             scrollW,
-            hasOverflow,
+            hasOverflow, clipped, url: location.href,
             overflowDelta: Math.max(0, scrollW - vw),
             overflowingElements: overflowingElements.slice(0, 5),
             smallInputs,
@@ -251,6 +263,8 @@ async def audit_page_viewport(ws, page_url, vp, req_id):
 
     res = await call("Runtime.evaluate", {"expression": eval_script, "returnByValue": True})
     val = res.get("result", {}).get("value", {}) if "result" in res else res.get("value", {})
+    if val.get("url") != page_url or val.get("vw") != width or not val.get("totalElements"):
+        raise RuntimeError(f"Incomplete measurement for {page_url} at {width}px: {val}")
     return val, req_id
 
 async def run_forensic_suite():
@@ -330,6 +344,7 @@ async def run_forensic_suite():
                     if metrics.get("hasOverflow"):
                         status_str = "FAIL (OVERFLOW)"
                         overflow_failures += 1
+                        print(page, vp["width"], metrics["clipped"])
                         print(f"  [X] {vp['width']}px ({vp['name']}): OVERFLOW delta={metrics.get('overflowDelta')}px")
                         for off in metrics.get("overflowingElements", []):
                             print(f"      Offending: <{off['tag']}> id='{off['id']}' class='{off['class']}' right={off['right']}px")
@@ -365,6 +380,9 @@ async def run_forensic_suite():
     print(f"iOS Zoom Input Warnings: {input_zoom_warnings}")
     print(f"Saved full audit JSON to: {out_file}")
     print("=" * 70)
+
+    if overflow_failures or total_checks != len(PAGES) * len(VIEWPORTS):
+        raise SystemExit("Responsive layout checks failed")
 
 if __name__ == "__main__":
     server_thread = threading.Thread(target=start_http_server, daemon=True)

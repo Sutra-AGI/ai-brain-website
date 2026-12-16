@@ -76,12 +76,16 @@ export function meta(request) {
 }
 
 /** Read a private JSON blob; null when it does not exist (or cannot be parsed). */
-export async function readPrivate(pathname) {
+export async function readPrivate(pathname, { strict = false } = {}) {
   try {
     const res = await get(pathname, { access: 'private' });
-    if (!res || res.statusCode !== 200) return null;
-    return JSON.parse(await new Response(res.stream).text());
-  } catch {
+    if (res === null || res?.statusCode === 404) return null;
+    if (res?.statusCode !== 200) throw new Error('storage_unavailable');
+    const item = JSON.parse(await new Response(res.stream).text());
+    if (strict && (!item || typeof item !== 'object')) throw new Error('invalid_record');
+    return item;
+  } catch (error) {
+    if (strict) throw error;
     return null;
   }
 }

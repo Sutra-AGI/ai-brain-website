@@ -20,15 +20,10 @@ AI Brain is in development. There is no public SDK, package or API yet. Packages
 - Open-source repositories under Sutra-AGI: https://github.com/Sutra-AGI (website & sutra-agi prototypes)
 - OpenAPI 3.1 Preview Spec: https://aibrainstartup.com/openapi.json · RSS Updates: https://aibrainstartup.com/feed.xml
 
-## Investment & Capital Structure
-- Round: Pre-Seed Strategic Allocation ($700,000 USD Target Pool)
-- Valuation Cap: $4,000,000 USD ($4.0M) Post-Money
-- Instrument: India Simple Agreement for Future Equity (iSAFE) with contractual 3.0x–3.5x gross revenue share protection and MCA CCPS conversion covenant
-- Backers Portal: https://aibrainstartup.com/invest
-- 10-Slide Pitch Deck: https://aibrainstartup.com/invest/deck
-- iSAFE Agreement: https://aibrainstartup.com/invest/terms
-- Official Bank Wire Desk: https://aibrainstartup.com/invest/wire
-- Founder Dossier: https://aibrainstartup.com/resume
+## Investor information
+- General questions only. Payments and allocations are paused. No terms are open for acceptance.
+- Product plans: https://aibrainstartup.com/invest/deck
+- Status and enquiries: https://aibrainstartup.com/invest
 
 ## What is being built
 - A persistent memory layer for LLM applications and agents, combining vector embeddings with a knowledge graph so context can be recalled across sessions.
