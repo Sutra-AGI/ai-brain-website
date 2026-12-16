@@ -311,14 +311,15 @@ async def run_forensic_suite():
 
     try:
         ws_url = None
-        for _ in range(40):
+        for _ in range(200):
             try:
                 tabs = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=2).read())
                 if any(t["type"] == "page" for t in tabs):
                     ws_url = next(t["webSocketDebuggerUrl"] for t in tabs if t["type"] == "page")
                     break
-            except Exception:
-                await asyncio.sleep(0.2)
+            except (OSError, ValueError):
+                pass
+            await asyncio.sleep(0.2)
 
         if not ws_url:
             raise RuntimeError("Could not connect to Chrome CDP WebSocket.")

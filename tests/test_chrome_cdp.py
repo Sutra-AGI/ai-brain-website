@@ -128,7 +128,7 @@ async def main():
     
     # Wait for Chrome CDP port to become ready
     tabs = None
-    for _ in range(10):
+    for _ in range(80):
         time.sleep(0.5)
         try:
             tabs = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json").read())

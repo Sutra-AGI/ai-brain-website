@@ -120,13 +120,14 @@ async def main():
 
     try:
         tabs = None
-        for _ in range(30):
+        for _ in range(200):
             try:
                 tabs = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json").read())
                 if any(t["type"] == "page" for t in tabs):
                     break
-            except Exception:
-                time.sleep(0.2)
+            except (OSError, ValueError):
+                pass
+            await asyncio.sleep(0.2)
         assert tabs, "FATAL: Chrome CDP did not open on 9223"
         ws_url = next(t["webSocketDebuggerUrl"] for t in tabs if t["type"] == "page")
 
