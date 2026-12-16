@@ -1,4 +1,6 @@
 scripts/
 README.md
+AGENTS.md
+tests/
 *.py
 
