@@ -32,7 +32,7 @@ export async function GET(request) {
   if (type === 'slots') {
     try {
       const state = await getSlotsState();
-      return json(200, { ok: true, type: 'slots', ...state });
+      return json(!state.ok && state.error !== 'ledger_uninitialized' ? 503 : 200, { type: 'slots', ...state });
     } catch (e) {
       console.error('[admin] slots read failed', e?.message);
       return json(500, { ok: false, error: 'storage_unavailable' });
@@ -63,7 +63,7 @@ async function listItems(type, prefix) {
   const queue = blobs.slice(0, MAX_ITEMS);
   // Read in small parallel batches to stay fast without hammering the store.
   for (let i = 0; i < queue.length; i += 10) {
-    const batch = await Promise.all(queue.slice(i, i + 10).map((b) => readPrivate(b.pathname)));
+    const batch = await Promise.all(queue.slice(i, i + 10).map((b) => readPrivate(b.pathname, { strict: true })));
     items.push(...batch.filter(Boolean));
   }
   return json(200, { ok: true, type, count: items.length, truncated: blobs.length > MAX_ITEMS, items });
@@ -88,9 +88,10 @@ export async function POST(request) {
 
   try {
     const result = await updateSlotsState(data.taken);
-    return json(200, { ok: true, type: 'slots', ...result.slots, lastUpdated: result.lastUpdated });
+    return json(result.slots.ok ? 200 : 503, { type: 'slots', ...result.slots, lastUpdated: result.lastUpdated });
   } catch (e) {
-    console.error('[admin] slot ledger update failed', e?.message);
+    if (e?.message === 'invalid_count') return json(400, { ok: false, error: 'invalid_count' });
+    console.error('[admin] slot ledger update failed');
     return json(500, { ok: false, error: 'storage_unavailable' });
   }
 }

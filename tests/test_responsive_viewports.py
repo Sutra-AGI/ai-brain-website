@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 import asyncio
+import os
 import http.server
 import json
-import socketserver
 import subprocess
 import threading
 import time
@@ -11,7 +11,7 @@ import websockets
 
 PORT = 3366
 CDP_PORT = 9223
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME = os.environ.get("CHROME_BIN", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 
 VIEWPORTS = [
     (320, 568, "iPhone SE 1st gen"),
@@ -55,9 +55,17 @@ PAGES = [
     f"http://127.0.0.1:{PORT}/resume.html"
 ]
 
+async def wait_for_load(ws):
+    # Chrome can pre-connect several sockets. Wait for navigation, then allow layout to settle.
+    async with asyncio.timeout(15):
+        while True:
+            if json.loads(await ws.recv()).get("method") == "Page.loadEventFired":
+                return
+
+
 def start_http_server():
     Handler = http.server.SimpleHTTPRequestHandler
-    with socketserver.TCPServer(('127.0.0.1', PORT), Handler) as httpd:
+    with http.server.ThreadingHTTPServer(('127.0.0.1', PORT), Handler) as httpd:
         httpd.serve_forever()
 
 async def check_overflow(ws, width, height):
@@ -92,6 +100,7 @@ async def check_overflow(ws, width, height):
             val = data.get("result", {}).get("result", {}).get("value", {})
             scroll_w = val.get("scrollWidth", 0)
             inner_w = val.get("innerWidth", 0)
+            assert inner_w == width and scroll_w > 0, (width, val)
             overflow = scroll_w > inner_w
             return overflow, scroll_w, inner_w
 
@@ -103,22 +112,24 @@ async def main():
     chrome_proc = subprocess.Popen([
         CHROME,
         "--headless=new",
+        "--no-first-run", "--no-default-browser-check", "--disable-dev-shm-usage",
+        "about:blank",
         f"--remote-debugging-port={CDP_PORT}",
-        "--no-first-run",
         "--user-data-dir=/tmp/chrome-resp-profile"
-    ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    ], stdout=subprocess.DEVNULL, stderr=None)
 
     try:
         tabs = None
-        for _ in range(30):
+        for _ in range(200):
             try:
                 tabs = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json").read())
-                if tabs:
+                if any(t["type"] == "page" for t in tabs):
                     break
-            except Exception:
-                time.sleep(0.2)
+            except (OSError, ValueError):
+                pass
+            await asyncio.sleep(0.2)
         assert tabs, "FATAL: Chrome CDP did not open on 9223"
-        ws_url = tabs[0]["webSocketDebuggerUrl"]
+        ws_url = next(t["webSocketDebuggerUrl"] for t in tabs if t["type"] == "page")
 
         async with websockets.connect(ws_url) as ws:
             await ws.send(json.dumps({"id": 1, "method": "Page.enable"}))
@@ -131,6 +142,7 @@ async def main():
                 page_name = page.split(f":{PORT}")[1]
                 print(f"\n--- Checking Viewports on {page_name} ---")
                 await ws.send(json.dumps({"id": 3, "method": "Page.navigate", "params": {"url": page}}))
+                await wait_for_load(ws)
                 await asyncio.sleep(0.6)
 
                 page_overflows = 0
@@ -150,7 +162,7 @@ async def main():
             if all_passed:
                 print("RESPONSIVE VERIFICATION PASSED 100% (ZERO OVERFLOW ACROSS ALL 12 VIEWPORTS)")
             else:
-                print("RESPONSIVE ISSUES DETECTED")
+                raise SystemExit("RESPONSIVE ISSUES DETECTED")
             print("==================================================")
     finally:
         chrome_proc.terminate()

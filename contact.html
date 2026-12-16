@@ -94,8 +94,8 @@
   <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/instrument-serif-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/home.min.css?v=ac8177b7">
-  <link rel="stylesheet" href="/pages.min.css?v=ac8177b7">
+  <link rel="stylesheet" href="/home.min.css?v=ce9983f4">
+  <link rel="stylesheet" href="/pages.min.css?v=ce9983f4">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -119,7 +119,7 @@
         <a href="/architecture">Architecture</a>
         <a href="/docs">Docs</a>
         <a href="/about">About</a>
-        <a href="/invest">Invest</a>
+        <a href="/invest">Investors</a>
       </nav>
       <div class="nav-cta">
         <a href="/contact" class="btn btn-ghost btn-sm" aria-current="page">Contact</a>
@@ -130,6 +130,7 @@
     </div>
   </header>
   <div class="mobile-panel" id="mobilePanel" inert>
+    <a href="/#waitlist" class="btn btn-primary">Get early access →</a>
     <a class="m-link" href="/">Home <span>↗</span></a>
     <a class="m-link" href="/#memory">Memory <span>01</span></a>
     <a class="m-link" href="/#agents">Agents <span>02</span></a>
@@ -142,7 +143,6 @@
     <a class="m-link" href="/about">About <span>↗</span></a>
     <a class="m-link" href="/invest">Invest <span>↗</span></a>
     <a class="m-link" href="/contact">Contact <span>↗</span></a>
-    <a href="/#waitlist" class="btn btn-primary">Get early access →</a>
   </div>
 
   <main id="main">
@@ -192,7 +192,7 @@
                   <option>Other</option>
                 </select>
               </div>
-              <div class="f full"><label for="cBody">Message</label><textarea id="cBody" name="message" placeholder="Briefly describe what you need…" required></textarea></div>
+              <div class="f full"><label for="cBody">Message (10–4,000 characters)</label><output id="cCount" for="cBody">0 / 4000</output><textarea id="cBody" aria-describedby="cCount" name="message" placeholder="Briefly describe what you need…" required></textarea></div>
             </div>
             <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label for="cCompany">Company</label><input id="cCompany" name="company" type="text" tabindex="-1" autocomplete="off"></div>
             <div class="form-foot">
@@ -228,6 +228,6 @@
   </footer>
 
   <script defer src="/_vercel/insights/script.js"></script>
-  <script src="/home.min.js?v=ac8177b7" defer></script>
+  <script src="/home.min.js?v=ce9983f4" defer></script>
 </body>
 </html>

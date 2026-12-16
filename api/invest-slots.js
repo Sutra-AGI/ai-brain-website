@@ -1,98 +1,40 @@
-// GET /api/invest-slots — returns current verified allocation slot state across all investor tiers
+// Existing private ledger remains available to the admin dashboard only.
 import { json, readPrivate, savePrivate } from './_lib.js';
 
-export const TOTAL_SLOTS = {
-  '15k': 10,
-  '25k': 6,
-  '50k': 4,
-  '100k': 2,
-};
-
+export const TOTAL_SLOTS = { '15k': 10, '25k': 6, '50k': 4, '100k': 2 };
 const LEDGER_BLOB = 'invest-ledger/slots.json';
+const unavailable = () => ({ ok: false, error: 'ledger_unavailable' });
 
-export async function getSlotsState() {
-  let ledger = null;
-  try {
-    ledger = await readPrivate(LEDGER_BLOB);
-  } catch (e) {
-    console.warn('[invest-slots] read failed, using fallback defaults', e?.message);
-  }
-
-  const taken = ledger?.taken || { '15k': 0, '25k': 0, '50k': 0, '100k': 0 };
+export async function getSlotsState(read = readPrivate) {
+  let ledger;
+  try { ledger = await read(LEDGER_BLOB, { strict: true }); }
+  catch { return unavailable(); }
+  if (!ledger) return { ok: false, error: 'ledger_uninitialized' };
   const slots = {};
-  let totalRemaining = 0;
-  let totalBooked = 0;
-
-  for (const tier of Object.keys(TOTAL_SLOTS)) {
-    const total = TOTAL_SLOTS[tier];
-    const takenCount = Math.min(total, Math.max(0, Number(taken[tier]) || 0));
-    const remaining = Math.max(0, total - takenCount);
-    totalBooked += takenCount;
-    totalRemaining += remaining;
-
-    slots[tier] = {
-      total,
-      taken: takenCount,
-      remaining,
-      locked: remaining === 0,
-      statusBadge: remaining === 0
-        ? '🔒 100% ALLOCATED & LOCKED'
-        : (tier === '50k' ? `🔥 Featured · ${total} Slots Total · ${remaining} Available` :
-           tier === '100k' ? `🏛️ ${total} Exclusive Slots · ${remaining} Available` :
-           `🟢 ${total} Slots Total · ${remaining} Available`),
-    };
+  let totalSlots = 0, totalBooked = 0;
+  for (const [tier, total] of Object.entries(TOTAL_SLOTS)) {
+    const taken = ledger.taken?.[tier];
+    if (!Number.isInteger(taken) || taken < 0 || taken > total) return unavailable();
+    totalSlots += total;
+    totalBooked += taken;
+    slots[tier] = { total, taken, remaining: total - taken, locked: taken === total };
   }
-
-  return {
-    ok: true,
-    round: 'Pre-Seed Strategic Allocation',
-    valuationCapUSD: 4000000,
-    targetRoundUSD: 700000,
-    totalSlots: 22,
-    totalBooked,
-    totalRemaining,
-    slots,
-  };
+  return { ok: true, slots, totalSlots, totalBooked, totalRemaining: totalSlots - totalBooked };
 }
 
-/**
- * Admin-verified update of taken slot counts across tiers.
- * Clamps every tier to [0, TOTAL_SLOTS[tier]] and persists to private Blob storage.
- */
-export async function updateSlotsState(nextTaken) {
-  let ledger = null;
-  try {
-    ledger = await readPrivate(LEDGER_BLOB);
-  } catch (e) {}
-
-  const current = ledger?.taken || { '15k': 0, '25k': 0, '50k': 0, '100k': 0 };
+export async function updateSlotsState(input, read = readPrivate, save = savePrivate) {
+  const previous = await getSlotsState(read);
+  if (!previous.ok && previous.error !== 'ledger_uninitialized') throw new Error(previous.error);
   const taken = {};
-  for (const tier of Object.keys(TOTAL_SLOTS)) {
-    const hasKey = Boolean(nextTaken && Object.prototype.hasOwnProperty.call(nextTaken, tier));
-    const raw = hasKey ? nextTaken[tier] : current[tier];
-    const parsed = Number.parseInt(raw, 10);
-    const val = Number.isFinite(parsed) ? parsed : (Number(current[tier]) || 0);
-    taken[tier] = Math.max(0, Math.min(TOTAL_SLOTS[tier], val));
+  for (const [k, max] of Object.entries(TOTAL_SLOTS)) {
+    if (!Number.isInteger(input?.[k]) || input[k] < 0 || input[k] > max) throw new Error('invalid_count');
+    taken[k] = input[k];
   }
-
   const lastUpdated = new Date().toISOString();
-  await savePrivate(LEDGER_BLOB, { taken, lastUpdated });
-  return { taken, lastUpdated, slots: await getSlotsState() };
-}
-
-/** @deprecated Kept for compatibility only; public forms must not mutate slots directly. */
-export async function recordSlotBooking(tier) {
-  if (!TOTAL_SLOTS[tier]) return null;
-  let ledger = null;
-  try {
-    ledger = await readPrivate(LEDGER_BLOB);
-  } catch (e) {}
-  return ledger?.taken || { '15k': 0, '25k': 0, '50k': 0, '100k': 0 };
+  await save(LEDGER_BLOB, { taken, lastUpdated });
+  return { lastUpdated, slots: await getSlotsState(read) };
 }
 
 export async function GET() {
-  const data = await getSlotsState();
-  return json(200, data, {
-    'Cache-Control': 'no-cache, no-store, must-revalidate',
-  });
+  return json(503, { ok: false, error: 'allocations_paused' }, { 'Cache-Control': 'no-store' });
 }

@@ -119,14 +119,17 @@ def test_bank_wire_security():
     assert 'id="bankVerifyPrompt"' in wire, "FATAL: bankVerifyPrompt missing in invest/wire.html"
     assert '<noscript>' in wire, "FATAL: noscript fallback missing in invest/wire.html"
     js = (ROOT / 'invest.js').read_text()
-    assert 'initBankCoordinatesVerification' in js, "FATAL: initBankCoordinatesVerification missing in invest.js"
+    for client in (js, (ROOT / 'invest.min.js').read_text()):
+        assert '/api/wire-coords' not in client and 'data-wire-field' not in client
+    assert 'id="enquiryForm"' in invest
+    assert '<form' not in wire and 'do not send' in wire.lower()
     all_html = list(ROOT.glob('*.html')) + list((ROOT / 'invest').glob('*.html')) + list((ROOT / 'research').glob('*.html'))
     for html_path in all_html:
         html_doc = html_path.read_text()
         for secret in ('40318275832', 'SBIN0015203', 'SBININBB', 'SBININBB154'):
             assert secret not in html_doc, f"FATAL: static bank coordinate {secret} leaked in {html_path.relative_to(ROOT)}"
     assert (ROOT / 'api/wire-coords.js').exists(), "FATAL: api/wire-coords.js missing"
-    print("✓ BUG-0006 Verified: 2-step investor verification gate, dynamic wire endpoint & zero static secret leak across ALL HTML files")
+    print("✓ BUG-0006 Verified: payments paused and wire instructions removed")
 
 def test_invest_slots_api():
     slots_api = (ROOT / 'api/invest-slots.js').read_text()
@@ -135,10 +138,11 @@ def test_invest_slots_api():
     assert 'updateSlotsState' in slots_api, "FATAL: updateSlotsState missing in api/invest-slots.js"
     invest_api = (ROOT / 'api/invest.js').read_text()
     assert 'recordSlotBooking' not in invest_api, "FATAL: public POST /api/invest must not call recordSlotBooking"
-    assert 'pending_verification' in invest_api, "FATAL: POST /api/invest must mark status pending_verification"
+    assert 'enquiry_received' in invest_api and 'payments_paused' in invest_api
     js = (ROOT / 'invest.js').read_text()
-    assert 'syncSlotsFromServer' in js, "FATAL: syncSlotsFromServer missing in invest.js"
-    print("✓ BUG-0002 Verified: Real-time slot ledger API and admin-only slot mutation verified")
+    assert '/api/invest-slots' not in js and 'allocations_paused' in slots_api
+    assert 'updateSlotsState' not in invest_api and 'updateSlotsState' not in js
+    print("✓ BUG-0002 Verified: Private ledger and enquiry-only submission verified")
 
 def test_day_theme_and_parity():
     idx = (ROOT / 'index.html').read_text()
@@ -174,6 +178,20 @@ def test_resume_responsiveness():
     assert 'body {\n    font-family: \'Inter\', \'Segoe UI\', sans-serif;\n    font-size: 10.5pt;\n    line-height: 1.55;\n    color: #1a1a2e;\n    background: #fff;\n    width: 210mm;' not in resume, "FATAL: hardcoded body width: 210mm still present"
     print("✓ Resume Responsiveness & Navigation Verified: mobile/tablet responsive styles and home link verified")
 
+def test_public_copy():
+    for f in ['index.html','day.html','hi.html','invest.html','resume.html','feed.xml',
+              'llms.txt','llms-full.txt'] + [str(p.relative_to(ROOT)) for p in (ROOT/'invest').glob('*.html')]:
+        source = (ROOT/f).read_text()
+        assert not re.search(r'P0802|PRE-SEED OPEN|3[.]5x|700,?000 USD|22 slots|bank wire desk|live demo',source,re.I), f
+        if 'id="mobilePanel"' in source:
+            assert re.search(r'id="mobilePanel"[^>]*>\s*<a href="#waitlist"',source), f
+        if f in ('index.html','day.html'):
+            for control in ('cPrice','cSaving'):
+                assert f'id="{control}"' in source
+    assert 'id="cCount"' in (ROOT/'contact.html').read_text()
+    assert (ROOT/'invest/deck.html').read_text().count('class="review-slide"') == 10
+    print('✓ Public claims, simulator, estimation inputs and mobile menu verified')
+
 if __name__ == '__main__':
     print("==================================================")
     print("RUNNING AI BRAIN FORENSIC AUDIT FIX VERIFICATION")
@@ -194,6 +212,7 @@ if __name__ == '__main__':
     test_relative_navigation_links()
     test_resume_responsiveness()
     test_day_theme_and_parity()
+    test_public_copy()
     print("==================================================")
-    print("ALL 15 DEEP AUDIT VERIFICATION TESTS PASSED (100%)")
+    print("ALL 17 DEEP AUDIT VERIFICATION TESTS PASSED (100%)")
     print("==================================================")

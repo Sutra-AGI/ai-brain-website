@@ -5,8 +5,16 @@
     <link>https://aibrainstartup.com/</link>
     <description>Official engineering milestones, developer API previews, and company announcements from AI BRAIN STARTUPS (UDYAM-RJ-05-0067280).</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 26 Nov 2026 10:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 16 Dec 2026 08:00:00 +0000</lastBuildDate>
     <atom:link href="https://aibrainstartup.com/feed.xml" rel="self" type="application/rss+xml"/>
+
+    <item>
+      <title>Investor information and payment pause</title>
+      <link>https://aibrainstartup.com/invest</link>
+      <guid isPermaLink="false">https://aibrainstartup.com/updates/investor-information-20261216</guid>
+      <pubDate>Wed, 16 Dec 2026 08:00:00 GMT</pubDate>
+      <description>Payments and allocations are paused. Please do not send money. The portal accepts general enquiries only.</description>
+    </item>
 
     <item>
       <title>Engineering Research Cluster: Multi-Hop Reasoning, Token Math &amp; India DPDP Memory</title>
@@ -48,13 +56,7 @@
       <description>Documented AI Brain's hybrid memory architecture pairing compiled C++20/systems traversal kernels with planned Google Cloud Run, Vertex AI, TPU v5e, GKE, and Cloud Storage layers targeting sub-15ms p99 recall.</description>
     </item>
 
-    <item>
-      <title>Pre-Seed Strategic Allocation Round ($700K Target / $4.0M Valuation Cap)</title>
-      <link>https://aibrainstartup.com/invest</link>
-      <guid isPermaLink="false">https://aibrainstartup.com/updates/pre-seed-round-2026</guid>
-      <pubDate>Thu, 15 Oct 2026 00:00:00 +0000</pubDate>
-      <description>Opened AI Brain's $700,000 USD Pre-Seed Strategic Round (22 slots from $15K to $100K) structured via India iSAFE agreements with contractual 3.0x-3.5x gross revenue share and RBI FEMA P0802 compliant SBI SWIFT settlement.</description>
-    </item>
+
 
     <item>
       <title>AI BRAIN STARTUPS Registered Under Govt. of India MoMSME (UDYAM-RJ-05-0067280)</title>

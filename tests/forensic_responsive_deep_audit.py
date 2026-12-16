@@ -15,11 +15,10 @@ Metrics checked:
 """
 
 import asyncio
+import os
 import http.server
 import json
-import os
 import pathlib
-import socketserver
 import subprocess
 import threading
 import time
@@ -28,7 +27,7 @@ import websockets
 
 PORT = 3395
 CDP_PORT = 9255
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME = os.environ.get("CHROME_BIN", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # 16 standard and edge-case device viewports
@@ -78,11 +77,18 @@ PAGES = [
     "/invest/disclosures.html"
 ]
 
+async def wait_for_load(ws):
+    # Chrome can pre-connect several sockets. Wait for navigation, then allow layout to settle.
+    async with asyncio.timeout(15):
+        while True:
+            if json.loads(await ws.recv()).get("method") == "Page.loadEventFired":
+                return
+
+
 def start_http_server():
     os.chdir(ROOT)
-    socketserver.TCPServer.allow_reuse_address = True
     Handler = http.server.SimpleHTTPRequestHandler
-    with socketserver.TCPServer(('127.0.0.1', PORT), Handler) as httpd:
+    with http.server.ThreadingHTTPServer(('127.0.0.1', PORT), Handler) as httpd:
         httpd.serve_forever()
 
 async def audit_page_viewport(ws, page_url, vp, req_id):
@@ -114,12 +120,35 @@ async def audit_page_viewport(ws, page_url, vp, req_id):
     eval_script = """
     (() => {
         const vw = window.innerWidth;
+        if (['/', '/hi.html', '/day.html'].includes(location.pathname) &&
+            (document.querySelectorAll('.hero-grid .hero-actions .btn').length !== (location.pathname === '/day.html' ? 3 : 2) ||
+            !document.querySelector('.hero-grid .hero-title') || !document.querySelector('.hero-grid .hero-sub'))) {
+            throw new Error('Missing hero targets');
+        }
+        if (['/docs.html', '/architecture.html'].includes(location.pathname) &&
+            !document.querySelector('.code .copy-btn')) throw new Error('Missing copy control');
         const vh = window.innerHeight;
         const docEl = document.documentElement;
         const body = document.body;
 
         const scrollW = Math.max(docEl.scrollWidth, body ? body.scrollWidth : 0);
-        const hasOverflow = scrollW > vw + 1; // 1px threshold for sub-pixel anti-aliasing
+        // Check the boxes themselves even when the page hides horizontal overflow.
+        const clipped = [];
+        const targets = '.hero-grid .hero-title, .hero-grid .hero-sub, .hero-grid .hero-actions .btn, .hero-grid .hero-invest-pill, .code .copy-btn';
+        for (const el of document.querySelectorAll(targets)) {
+            const r = el.getBoundingClientRect();
+            const parent = el.closest('.code')?.getBoundingClientRect();
+            // Measure text, excluding decorative animated pseudo-elements.
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const textClipped = Array.from(range.getClientRects()).some(box =>
+                box.width && (box.left < Math.max(0, r.left) - 2 || box.right > Math.min(vw, r.right) + 2));
+            if (!r.width || r.left < -1 || r.right > vw + 1 || textClipped ||
+                (parent && (r.left < parent.left - 1 || r.right > parent.right + 1))) {
+                clipped.push([el.className, r.left, r.right, el.scrollWidth, el.clientWidth]);
+            }
+        }
+        const hasOverflow = scrollW > vw + 1 || clipped.length > 0; // 1px threshold for sub-pixel anti-aliasing
 
         // Find offending overflow elements if any
         const overflowingElements = [];
@@ -235,7 +264,7 @@ async def audit_page_viewport(ws, page_url, vp, req_id):
             vw,
             vh,
             scrollW,
-            hasOverflow,
+            hasOverflow, clipped, url: location.href,
             overflowDelta: Math.max(0, scrollW - vw),
             overflowingElements: overflowingElements.slice(0, 5),
             smallInputs,
@@ -250,7 +279,11 @@ async def audit_page_viewport(ws, page_url, vp, req_id):
     """
 
     res = await call("Runtime.evaluate", {"expression": eval_script, "returnByValue": True})
+    if res.get("exceptionDetails"):
+        raise RuntimeError(f"{page_url} at {width}px: {res['exceptionDetails']}")
     val = res.get("result", {}).get("value", {}) if "result" in res else res.get("value", {})
+    if val.get("url") != page_url or val.get("vw") != width or not val.get("totalElements"):
+        raise RuntimeError(f"Incomplete measurement for {page_url} at {width}px: {val}")
     return val, req_id
 
 async def run_forensic_suite():
@@ -263,11 +296,12 @@ async def run_forensic_suite():
     proc = subprocess.Popen([
         CHROME,
         "--headless=new",
+        "--no-first-run", "--no-default-browser-check", "--disable-dev-shm-usage",
+        "about:blank",
         f"--remote-debugging-port={CDP_PORT}",
-        "--no-sandbox",
         "--disable-gpu",
         f"--user-data-dir=/tmp/cdp_forensic_{CDP_PORT}"
-    ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    ], stdout=subprocess.DEVNULL, stderr=None)
 
     audit_matrix = {}
     total_checks = 0
@@ -277,14 +311,15 @@ async def run_forensic_suite():
 
     try:
         ws_url = None
-        for _ in range(40):
+        for _ in range(200):
             try:
                 tabs = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=2).read())
-                if tabs:
-                    ws_url = tabs[0]["webSocketDebuggerUrl"]
+                if any(t["type"] == "page" for t in tabs):
+                    ws_url = next(t["webSocketDebuggerUrl"] for t in tabs if t["type"] == "page")
                     break
-            except Exception:
-                await asyncio.sleep(0.2)
+            except (OSError, ValueError):
+                pass
+            await asyncio.sleep(0.2)
 
         if not ws_url:
             raise RuntimeError("Could not connect to Chrome CDP WebSocket.")
@@ -304,6 +339,7 @@ async def run_forensic_suite():
                 # Initial load of page
                 await ws.send(json.dumps({"id": req_id, "method": "Page.navigate", "params": {"url": page_url}}))
                 req_id += 1
+                await wait_for_load(ws)
                 await asyncio.sleep(1.2)
 
                 # Ensure reveals trigger
@@ -330,6 +366,7 @@ async def run_forensic_suite():
                     if metrics.get("hasOverflow"):
                         status_str = "FAIL (OVERFLOW)"
                         overflow_failures += 1
+                        print(page, vp["width"], metrics["clipped"])
                         print(f"  [X] {vp['width']}px ({vp['name']}): OVERFLOW delta={metrics.get('overflowDelta')}px")
                         for off in metrics.get("overflowingElements", []):
                             print(f"      Offending: <{off['tag']}> id='{off['id']}' class='{off['class']}' right={off['right']}px")
@@ -365,6 +402,9 @@ async def run_forensic_suite():
     print(f"iOS Zoom Input Warnings: {input_zoom_warnings}")
     print(f"Saved full audit JSON to: {out_file}")
     print("=" * 70)
+
+    if overflow_failures or total_checks != len(PAGES) * len(VIEWPORTS):
+        raise SystemExit("Responsive layout checks failed")
 
 if __name__ == "__main__":
     server_thread = threading.Thread(target=start_http_server, daemon=True)

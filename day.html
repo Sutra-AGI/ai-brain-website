@@ -15,8 +15,8 @@
   <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/instrument-serif-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/day.min.css?v=ac8177b7">
-  <script src="/day.min.js?v=ac8177b7" defer></script>
+  <link rel="stylesheet" href="/day.min.css?v=ce9983f4">
+  <script src="/day.min.js?v=ce9983f4" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -48,24 +48,25 @@
       <div class="nav-cta">
         <a href="/hi" class="btn btn-ghost btn-sm" hreflang="hi" lang="hi">हिन्दी</a>
         <a href="/" class="btn btn-ghost btn-sm">🌙 Dark Mode</a>
-        <a href="/invest" class="btn btn-primary btn-sm">Invest ⚡</a>
+        <a href="/invest" class="btn btn-primary btn-sm">Investors</a>
         <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobilePanel"><span></span></button>
       </div>
     </div>
   </header>
 
   <div class="mobile-panel" id="mobilePanel" inert>
+    <a href="#waitlist" class="btn btn-primary">Get early access →</a>
     <a class="m-link" href="#memory">Memory <span>01</span></a>
     <a class="m-link" href="#how">How it works <span>02</span></a>
     <a class="m-link" href="#agents">Agents <span>03</span></a>
     <a class="m-link" href="#sdk">SDK <span>04</span></a>
-    <a class="m-link" href="#demo">Live demo <span>05</span></a>
-    <a class="m-link" href="#tiers">Tiers <span>06</span></a>
+    <a class="m-link" href="#demo">Simulation <span>05</span></a>
+    <a class="m-link" href="#tiers">Investors <span>06</span></a>
     <a class="m-link" href="/architecture">Architecture <span>↗</span></a>
     <a class="m-link" href="/docs">Docs <span>↗</span></a>
     <a class="m-link" href="/hi" hreflang="hi" lang="hi">हिन्दी <span>HI</span></a>
     <a href="/" class="btn btn-ghost">🌙 Switch to Dark Mode</a>
-    <a href="/invest" class="btn btn-primary">Invest in Pre-Seed ⚡</a>
+    <a href="/invest" class="btn btn-primary">Investor information</a>
   </div>
 
   <main id="main">
@@ -76,9 +77,9 @@
 
       <div class="wrap hero-grid">
         <div class="hero-copy">
-          <a href="/invest" class="hero-invest-pill" aria-label="Pre-Seed Open — $700K Round, $4.0M Cap, iSAFE + Up to 3.5x Rev-Share">
-            <span class="pill-badge">PRE-SEED OPEN</span><span class="sr-only"> — </span>
-            <span class="pill-text">$700K Round · $4.0M Cap · iSAFE + Up to 3.5x Rev-Share</span><span class="sr-only"> </span>
+          <a href="/invest" class="hero-invest-pill">
+            <span class="pill-badge">PRE-SEED</span>
+            <span class="pill-text">Payments paused</span>
             <span class="pill-arrow" aria-hidden="true">→</span>
           </a>
 
@@ -86,7 +87,7 @@
           <p class="hero-sub">Hypergraph memory for LLMs and agent swarms — preserving every conversation, decision, and codebase in persistent associative context across every session.</p>
 
           <div class="hero-actions">
-            <a href="/invest" class="btn btn-primary">Invest in Pre-Seed <span class="arrow" aria-hidden="true">→</span></a>
+            <a href="/invest" class="btn btn-primary">Investor information <span class="arrow" aria-hidden="true">→</span></a>
             <a href="/invest/deck" class="btn btn-dark">View pitch deck</a>
             <a href="/" class="btn btn-ghost">Compare Dark Mode ↗</a>
           </div>
@@ -104,7 +105,7 @@
               <span class="live-dot"></span>
               <span class="mono">memory.recall()</span>
               <span class="demo-flag mono">illustrative</span>
-              <span class="console-tag mono" id="cxLatency">9ms</span>
+              <span class="console-tag mono" id="cxLatency">demo</span>
             </div>
             <div class="console-q mono"><span class="t-c">query</span> <span id="cxQuery"></span><span class="caret"></span></div>
             <div class="console-path" id="cxPath"></div>
@@ -137,7 +138,7 @@
 
         <div class="compare in">
           <div class="compare-col bad">
-            <span class="tag tag-bad">Stateless Vector RAG · 142 ms</span>
+            <span class="tag tag-bad">Full context · illustration</span>
             <h3>Context decays as sessions scale</h3>
             <div class="decay">
               <div class="decay-row"><span class="mono">Turn 1</span><div class="bar"><i style="--w:100%"></i></div><span class="mono">100%</span></div>
@@ -145,11 +146,11 @@
               <div class="decay-row"><span class="mono">Turn 80</span><div class="bar"><i style="--w:31%"></i></div><span class="mono">31%</span></div>
               <div class="decay-row"><span class="mono">Session +1</span><div class="bar"><i style="--w:4%"></i></div><span class="mono">~0%</span></div>
             </div>
-            <p class="compare-note">142 ms multi-turn traversal with ~$3,800/mo prompt token burn per 1M agent queries. Decisions drop between sessions.</p>
+            <p class="compare-note">Illustration only. A stateless assistant needs relevant context to be sent again.</p>
           </div>
 
           <div class="compare-col good">
-            <span class="tag tag-good">AI Brain Hypergraph · &lt;15 ms · 91% cost cut</span>
+            <span class="tag tag-good">Hypergraph · design goals</span>
             <h3>Persistent multi-hop recall</h3>
             <div class="decay">
               <div class="decay-row"><span class="mono">Turn 1</span><div class="bar"><i style="--w:100%"></i></div><span class="mono">100%</span></div>
@@ -157,7 +158,7 @@
               <div class="decay-row"><span class="mono">Turn 80</span><div class="bar"><i style="--w:100%"></i></div><span class="mono">100%</span></div>
               <div class="decay-row"><span class="mono">Session +1</span><div class="bar"><i style="--w:100%"></i></div><span class="mono">100%</span></div>
             </div>
-            <p class="compare-note">Target &lt;15 ms p99 recall and $340/mo per 1M queries (91% token cost cut) via C++20 lock-free graph traversal.</p>
+            <p class="compare-note">Our goals are p99 recall below 15 ms and 91% fewer redundant input tokens. These are unmeasured design targets. <a href="/benchmarks">Evaluation plan</a></p>
           </div>
         </div>
 
@@ -168,15 +169,15 @@
           </div>
           <div class="stat">
             <div class="stat-val">91<small>%</small></div>
-            <div class="stat-label">Token cost reduction<span class="mono">vs stateless re-send</span></div>
+            <div class="stat-label">Redundant input tokens<span class="mono">reduction target</span></div>
           </div>
           <div class="stat">
             <div class="stat-val">10<small>M+</small></div>
-            <div class="stat-label">Nodes per tenant<span class="mono">associative mesh</span></div>
+            <div class="stat-label">Nodes per tenant<span class="mono">capacity goal</span></div>
           </div>
           <div class="stat">
             <div class="stat-val">0<small>%</small></div>
-            <div class="stat-label">Cross-session decay<span class="mono">causal edge retention</span></div>
+            <div class="stat-label">Cross-session decay<span class="mono">retention goal</span></div>
           </div>
         </div>
       </div>
@@ -199,9 +200,9 @@
             <h3>Associative Recall</h3>
             <p>Retrieves relevant history by semantic proximity and graph topology simultaneously — restoring exact architectural decisions, sprint state, and user context in under 15 ms.</p>
             <div class="chips">
-              <span class="chip">sub-15ms p99</span>
+              <span class="chip">p99 goal under 15 ms</span>
               <span class="chip">cross-session</span>
-              <span class="chip">91% token cut</span>
+              <span class="chip">Goal of 91% fewer redundant input tokens</span>
             </div>
           </article>
 
@@ -244,81 +245,13 @@
       </div>
     </section>
 
-    <!-- TIERS -->
     <section class="section" id="tiers">
       <div class="wrap">
-        <div class="sec-head">
-          <div>
-            <span class="kicker">Pre-Seed Round · 22 Total Slots</span>
-            <h2 class="h2">Strategic <span class="serif">Allocation</span> Tiers.</h2>
-          </div>
-          <p class="lead">$700K USD Pre-Seed at a $4.0M post-money cap — structured via India-compliant iSAFE equity conversion plus quarterly revenue-share up to 3.5x.</p>
-        </div>
-
-        <div class="tiers-grid">
-          <article class="tier-card">
-            <span class="tier-badge">Tier 01 · 10 Slots</span>
-            <div class="tier-price">$15,000 <span class="mono">USD</span></div>
-            <div class="tier-stake">0.375% iSAFE Equity</div>
-            <div class="tier-multiplier">3.0x Cash Return Cap ($45K)</div>
-            <h3>Founding Angel</h3>
-            <ul class="tier-features">
-              <li>0.375% conversion at $4.0M cap</li>
-              <li>5% quarterly gross rev-share pool</li>
-              <li>10M lifetime enterprise API nodes</li>
-            </ul>
-            <div class="tier-action">
-              <a href="/invest/wire?tier=15k" class="btn btn-ghost">Founding Angel →</a>
-            </div>
-          </article>
-
-          <article class="tier-card">
-            <span class="tier-badge">Tier 02 · 6 Slots</span>
-            <div class="tier-price">$25,000 <span class="mono">USD</span></div>
-            <div class="tier-stake">0.625% iSAFE Equity</div>
-            <div class="tier-multiplier">3.0x Cash Return Cap ($75K)</div>
-            <h3>Syndicate Partner</h3>
-            <ul class="tier-features">
-              <li>0.625% conversion at $4.0M cap</li>
-              <li>7% quarterly gross rev-share pool</li>
-              <li>Advisory observer &amp; bundling rights</li>
-            </ul>
-            <div class="tier-action">
-              <a href="/invest/wire?tier=25k" class="btn btn-ghost">Syndicate Partner →</a>
-            </div>
-          </article>
-
-          <article class="tier-card featured">
-            <span class="tier-badge">Most Popular · 4 Slots</span>
-            <div class="tier-price">$50,000 <span class="mono">USD</span></div>
-            <div class="tier-stake">1.250% iSAFE Equity</div>
-            <div class="tier-multiplier">3.0x Cash Return Cap ($150K)</div>
-            <h3>Strategic Anchor</h3>
-            <ul class="tier-features">
-              <li>1.250% conversion at $4.0M cap</li>
-              <li>10% quarterly gross rev-share pool</li>
-              <li>Dedicated private VPC swarm cluster</li>
-            </ul>
-            <div class="tier-action">
-              <a href="/invest/wire?tier=50k" class="btn btn-primary">Strategic Anchor →</a>
-            </div>
-          </article>
-
-          <article class="tier-card institutional">
-            <span class="tier-badge">Institutional · 2 Slots</span>
-            <div class="tier-price">$100,000 <span class="mono">USD</span></div>
-            <div class="tier-stake">2.500% Major Equity</div>
-            <div class="tier-multiplier">3.5x Cash Return Cap ($350K)</div>
-            <h3>Sovereign Partner</h3>
-            <ul class="tier-features">
-              <li>2.500% conversion at $4.0M cap</li>
-              <li>15% quarterly gross rev-share pool</li>
-              <li>Permanent board observer &amp; licensing</li>
-            </ul>
-            <div class="tier-action">
-              <a href="/invest/wire?tier=100k" class="btn btn-dark">Sovereign Partner →</a>
-            </div>
-          </article>
+        <h2 class="h2">Investor information</h2>
+        <p class="lead">We are answering questions about the product. Payments and allocations are paused. Please do not transfer funds.</p>
+        <div class="hero-actions">
+          <a href="/invest#enquiry" class="btn btn-primary">Ask the founder →</a>
+          <a href="/invest/terms" class="btn btn-ghost">Draft status</a>
         </div>
       </div>
     </section>
@@ -417,7 +350,7 @@ client = aibrainstartup.Client(api_key=<span class="t-s">&quot;sk_live_...&quot;
             <span class="kicker">Estimator</span>
             <h2 class="h2">What does <span class="serif">forgetting</span> cost you?</h2>
           </div>
-          <p class="lead">Estimate redundant context tokens a stateless setup burns each month — and what persistent memory saves.</p>
+          <p class="lead">Try a scenario using your own price and assumed reduction. Actual savings have not been measured.</p>
         </div>
         <div class="calc">
           <div class="calc-in">
@@ -433,12 +366,20 @@ client = aibrainstartup.Client(api_key=<span class="t-s">&quot;sk_live_...&quot;
               <label for="cDevs">Developers on the team <output id="oDevs">5</output></label>
               <input type="range" id="cDevs" min="1" max="100" step="1" value="5">
             </div>
+            <div class="field">
+              <label for="cPrice">USD per million input tokens <output id="oPrice">$3</output></label>
+              <input type="range" id="cPrice" min="0" max="30" step="0.25" value="3">
+            </div>
+            <div class="field">
+              <label for="cSaving">Assumed reduction <output id="oSaving">50%</output></label>
+              <input type="range" id="cSaving" min="0" max="100" value="50">
+            </div>
           </div>
           <div class="calc-out">
-            <div class="out-row"><span>Redundant tokens / month</span><strong class="bad" id="rTokens">—</strong></div>
-            <div class="out-row"><span>Context tokens saved</span><strong class="good" id="rEff">—</strong></div>
-            <div class="out-row"><span>Estimated savings / month</span><strong id="rCost">—</strong></div>
-            <p class="calc-foot">Estimate: ~850 tokens/file re-sent, $3 per 1M input tokens, 30 days.</p>
+            <div class="out-row"><span>Baseline input tokens / month</span><strong class="bad" id="rTokens">—</strong></div>
+            <div class="out-row"><span>Assumed reduction</span><strong class="good" id="rEff">—</strong></div>
+            <div class="out-row"><span>Potential input savings / month</span><strong id="rCost">—</strong></div>
+            <p class="calc-foot">Baseline = files × 850 tokens × prompts per developer per day × developers × 30 days. Savings = baseline ÷ 1,000,000 × price × assumed reduction. Excludes retrieval, output and storage costs. The 50% starting value is an example.</p>
           </div>
         </div>
       </div>
@@ -452,7 +393,7 @@ client = aibrainstartup.Client(api_key=<span class="t-s">&quot;sk_live_...&quot;
             <span class="kicker">Playground</span>
             <h2 class="h2">Talk to a brain that <span class="serif">remembers</span>.</h2>
           </div>
-          <p class="lead">A simulated session: tell it something, then ask about it later. Watch it recall from memory.</p>
+          <p class="lead">This example runs in your browser using scripted replies. Reloading clears the conversation. It does not call a live AI service.</p>
         </div>
         <div class="demo">
           <div class="demo-head"><span class="live-dot"></span> AI Brain simulator <span class="mono" id="memCount">0 memories</span></div>
@@ -549,11 +490,11 @@ client = aibrainstartup.Client(api_key=<span class="t-s">&quot;sk_live_...&quot;
         </div>
 
         <div>
-          <p class="foot-h">Pre-Seed Round</p>
+          <p class="foot-h">Investor information</p>
           <ul>
             <li><a href="/invest">Investor Portal</a></li>
             <li><a href="/invest/deck">Pitch Deck</a></li>
-            <li><a href="/invest/wire">Bank Wire Desk</a></li>
+            <li><a href="/invest/wire">Payment status</a></li>
           </ul>
         </div>
 

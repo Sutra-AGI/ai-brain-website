@@ -81,8 +81,8 @@
   <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/instrument-serif-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/home.min.css?v=ac8177b7">
-  <link rel="stylesheet" href="/pages.min.css?v=ac8177b7">
+  <link rel="stylesheet" href="/home.min.css?v=ce9983f4">
+  <link rel="stylesheet" href="/pages.min.css?v=ce9983f4">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -106,7 +106,7 @@
         <a href="/architecture">Architecture</a>
         <a href="/docs">Docs</a>
         <a href="/about">About</a>
-        <a href="/invest">Invest</a>
+        <a href="/invest">Investors</a>
       </nav>
       <div class="nav-cta">
         <a href="/contact" class="btn btn-ghost btn-sm">Contact</a>
@@ -117,6 +117,7 @@
     </div>
   </header>
   <div class="mobile-panel" id="mobilePanel" inert>
+    <a href="/#waitlist" class="btn btn-primary">Get early access →</a>
     <a class="m-link" href="/">Home <span>↗</span></a>
     <a class="m-link" href="/#memory">Memory <span>01</span></a>
     <a class="m-link" href="/#agents">Agents <span>02</span></a>
@@ -129,7 +130,6 @@
     <a class="m-link" href="/about">About <span>↗</span></a>
     <a class="m-link" href="/invest">Invest <span>↗</span></a>
     <a class="m-link" href="/contact">Contact <span>↗</span></a>
-    <a href="/#waitlist" class="btn btn-primary">Get early access →</a>
   </div>
 
   <main id="main">
@@ -156,7 +156,7 @@
         <h2>3. Bounded Associative Subgraph Model (Design Target)</h2>
         <p>Under a structured graph retrieval policy, each query pays only for system framing plus a bounded <code class="mono">k</code>-node subgraph serialized concisely:</p>
         <div class="formula">T_graph(N) = N * (S_sys + K_nodes * L_node + Q_turn)   [O(N) cumulative vs O(N^2) replay]</div>
-        <p>For illustration in our <a href="/#calculator" class="accent">homepage savings model</a> (150 files, 850 tokens/file baseline, 80 daily queries across 5 developers): naive full-file re-send touches roughly <code class="mono">1.53B</code> input tokens/month, whereas retrieving compact subgraphs targets up to <strong>~91% redundant token reduction</strong> depending on query graph fan-out.</p>
+        <p>The <a href="/#calculator" class="accent">homepage estimator</a> starts with 150 files × 850 tokens × 80 prompts per developer daily × 5 developers × 30 days = 1.53 billion input tokens a month. At $3 per million, an assumed 50% reduction would save $2,295 in input charges before retrieval and storage. Both assumptions can be adjusted. The separate 91% reduction in redundant input tokens is a design goal awaiting evaluation.</p>
         <p><em>Honesty note:</em> Actual production savings vary by workload sparsity, cache hit rate (prompt caching), and embedding frequency. See <a href="/benchmarks" class="accent">/benchmarks</a> for our planned reproducible measurement methodology.</p>
 
         <div class="author-box reveal">
@@ -208,6 +208,6 @@
   </footer>
 
   <script defer src="/_vercel/insights/script.js"></script>
-  <script src="/home.min.js?v=ac8177b7" defer></script>
+  <script src="/home.min.js?v=ce9983f4" defer></script>
 </body>
 </html>

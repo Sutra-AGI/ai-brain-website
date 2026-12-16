@@ -364,22 +364,24 @@ console.log(res.output);` }
 
   /* ---------- Calculator ---------- */
   function initCalc() {
-    const f = $('#cFiles'), q = $('#cQueries'), d = $('#cDevs');
+    const f = $('#cFiles'), q = $('#cQueries'), d = $('#cDevs'), price = $('#cPrice'), saving = $('#cSaving');
     if (!f) return;
     const fmt = n => n >= 1e9 ? (n / 1e9).toFixed(1) + 'B' : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(0) + 'K' : String(Math.round(n));
     const money = n => '$' + Math.round(n).toLocaleString('en-US');
     const fill = el => el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min) * 100) + '%');
     function calc() {
-      [f, q, d].forEach(fill);
+      [f, q, d, price, saving].forEach(fill);
       const files = +f.value, prompts = +q.value, devs = +d.value;
       $('#oFiles').textContent = files; $('#oQueries').textContent = prompts; $('#oDevs').textContent = devs;
       const tokens = files * 850 * prompts * 30 * devs;
-      const eff = Math.min(98.5, 85 + files * 0.015);
+      const eff = +saving.value;
+      $('#oPrice').textContent = '$' + price.value;
+      $('#oSaving').textContent = eff + '%';
       $('#rTokens').textContent = fmt(tokens);
       $('#rEff').textContent = eff.toFixed(1) + '%';
-      $('#rCost').textContent = money(tokens * (eff / 100) * 3 / 1e6);
+      $('#rCost').textContent = money(tokens * (eff / 100) * +price.value / 1e6);
     }
-    [f, q, d].forEach(el => el.addEventListener('input', calc));
+    [f, q, d, price, saving].forEach(el => el.addEventListener('input', calc));
     calc();
   }
 
@@ -403,7 +405,7 @@ console.log(res.output);` }
       const t = text.toLowerCase();
       if (/remember|know about me|who am i|recall/.test(t)) {
         if (!memories.length) return ["I don't have anything about you yet. Tell me something — a name, a project, a preference — and ask again.", null];
-        return [`Here's what I remember:\n• ${memories.join('\n• ')}`, `↳ recalled ${memories.length} node${memories.length > 1 ? 's' : ''} · 11ms`];
+        return [`Here's what I remember:\n• ${memories.join('\n• ')}`, `↳ recalled ${memories.length} node${memories.length > 1 ? 's' : ''}`];
       }
       if (/persistent|memory work|how does.*memory/.test(t))
         return ['Every exchange is embedded and written into a hypergraph as linked nodes — people, projects, decisions. At query time I traverse the graph to pull only what\'s relevant, so context survives across sessions without resending everything.', '↳ graph traversal · 3 hops'];
@@ -479,11 +481,11 @@ console.log(res.output);` }
   /* ---------- Hero memory console (looping recall animation) ---------- */
   const SCENES = [
     { q: 'What did we decide about auth last sprint?', path: ['project:api-gateway', 'decision:JWT-rotation', 'note:sec-review'], hit: 1,
-      out: 'Rotate JWT signing keys every 24h; refresh tokens stay 30 days. Agreed in the 12 Sep security review.', meta: '↳ recalled from 3 sessions · 9ms', ms: 9, hops: 3 },
+      out: 'Rotate JWT signing keys every 24h; refresh tokens stay 30 days. Agreed in the 12 Sep security review.', meta: '↳ recalled from 3 sessions', ms: 9, hops: 3 },
     { q: 'Which customer asked for SSO?', path: ['crm:acme-corp', 'call:2026-10-02', 'request:SAML-SSO'], hit: 2,
-      out: 'Acme Corp asked for SAML SSO on the 2 Oct call — priority P1 for the Q4 enterprise tier.', meta: '↳ linked across CRM + call notes · 12ms', ms: 12, hops: 3 },
+      out: 'Acme Corp asked for SAML SSO on the 2 Oct call — priority P1 for the Q4 enterprise tier.', meta: '↳ linked across CRM + call notes', ms: 12, hops: 3 },
     { q: 'Why did the flaky test fail before?', path: ['repo:core', 'test:graph_sync', 'fix:race-condition', 'pr:#412'], hit: 2,
-      out: 'A race in graph_sync when two agents wrote the same node. Fixed with a version check in PR #412.', meta: '↳ coding agent memory · 4 hops · 11ms', ms: 11, hops: 4 }
+      out: 'A race in graph_sync when two agents wrote the same node. Fixed with a version check in PR #412.', meta: '↳ coding agent memory · 4 hops', ms: 11, hops: 4 }
   ];
   function initConsole() {
     const q = $('#cxQuery');
@@ -505,7 +507,7 @@ console.log(res.output);` }
       if (immediate || reduceMotion) {
         q.textContent = s.q; chips.forEach(c => c.classList.add('on')); arrows.forEach(a => a.classList.add('on'));
         chips[s.hit].classList.add('hit'); out.innerHTML = `${s.out}<small>${s.meta}</small>`; out.classList.add('on');
-        lat.textContent = s.ms + 'ms'; hops.textContent = s.hops;
+        lat.textContent = document.documentElement.lang === 'hi' ? 'उदाहरण' : 'demo'; hops.textContent = s.hops;
         if (!reduceMotion) later(() => { if (onScreen && !document.hidden) play(i + 1); else { paused = true; nextScene = i + 1; } }, 4200);
         return;
       }
@@ -519,7 +521,7 @@ console.log(res.output);` }
       later(() => { chips[s.hit].classList.add('hit'); }, t);
       later(() => {
         out.innerHTML = `${s.out}<small>${s.meta}</small>`; out.classList.add('on');
-        lat.textContent = s.ms + 'ms'; hops.textContent = s.hops;
+        lat.textContent = document.documentElement.lang === 'hi' ? 'उदाहरण' : 'demo'; hops.textContent = s.hops;
         nodeCount += 1 + Math.floor(Math.random() * 3); nodes.textContent = nodeCount.toLocaleString('en-US');
       }, t + 200);
       later(() => { if (onScreen && !document.hidden) play(i + 1); else { paused = true; nextScene = i + 1; } }, t + 4200);
@@ -553,14 +555,19 @@ console.log(res.output);` }
     const form = $('#contactForm');
     if (!form) return;
     const msg = $('#contactMsgBox');
+    const counter = $('#cCount');
+    const message = $('#cBody');
+    const updateCount = () => { counter.textContent = message.value.trim().length + ' / 4000'; };
+    message.addEventListener('input', updateCount);
+    updateCount();
     const show = (cls, text) => { msg.className = `form-msg show ${cls}`; msg.textContent = text; };
     form.addEventListener('submit', e => {
       e.preventDefault();
       const name = $('#cName'), email = $('#cEmail'), topic = $('#cTopic'), body = $('#cBody');
       const checks = [
-        [name, name.value.trim().length > 1, 'Please enter your name.'],
+        [name, name.value.trim().length > 1 && name.value.trim().length <= 120, 'Your name must be 2–120 characters.'],
         [email, /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim()), 'Please enter a valid email address.'],
-        [body, body.value.trim().length > 9, 'Please write a short message (10+ characters).']
+        [body, body.value.trim().length > 9 && body.value.trim().length <= 4000, 'Please enter 10–4,000 characters. Your message has not been sent.']
       ];
       for (const [el, ok] of checks) el.setAttribute('aria-invalid', String(!ok));
       const bad = checks.find(c => !c[1]);
@@ -575,6 +582,7 @@ console.log(res.output);` }
         .then(() => {
           show('ok', 'Thanks — your message has been received. We usually reply within 1–2 business days.');
           form.reset();
+          updateCount();
         })
         .catch(() => {
           // Server copy failed: fall back to the visitor's email app so the message is not lost.
