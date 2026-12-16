@@ -18,7 +18,6 @@ import asyncio
 import os
 import http.server
 import json
-import os
 import pathlib
 import socketserver
 import subprocess
@@ -115,6 +114,13 @@ async def audit_page_viewport(ws, page_url, vp, req_id):
     eval_script = """
     (() => {
         const vw = window.innerWidth;
+        if (['/', '/hi.html', '/day.html'].includes(location.pathname) &&
+            (document.querySelectorAll('.hero-grid .hero-actions .btn').length !== 2 ||
+            !document.querySelector('.hero-grid .hero-title') || !document.querySelector('.hero-grid .hero-sub'))) {
+            throw new Error('Missing hero targets');
+        }
+        if (['/docs.html', '/architecture.html'].includes(location.pathname) &&
+            !document.querySelector('.code .copy-btn')) throw new Error('Missing copy control');
         const vh = window.innerHeight;
         const docEl = document.documentElement;
         const body = document.body;
@@ -126,7 +132,12 @@ async def audit_page_viewport(ws, page_url, vp, req_id):
         for (const el of document.querySelectorAll(targets)) {
             const r = el.getBoundingClientRect();
             const parent = el.closest('.code')?.getBoundingClientRect();
-            if (!r.width || r.left < -1 || r.right > vw + 1 || el.scrollWidth > el.clientWidth + 1 ||
+            // Measure text, excluding decorative animated pseudo-elements.
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const textClipped = Array.from(range.getClientRects()).some(box =>
+                box.width && (box.left < Math.max(0, r.left) - 2 || box.right > Math.min(vw, r.right) + 2));
+            if (!r.width || r.left < -1 || r.right > vw + 1 || textClipped ||
                 (parent && (r.left < parent.left - 1 || r.right > parent.right + 1))) {
                 clipped.push([el.className, r.left, r.right, el.scrollWidth, el.clientWidth]);
             }
@@ -277,11 +288,12 @@ async def run_forensic_suite():
     proc = subprocess.Popen([
         CHROME,
         "--headless=new",
+        "--no-first-run", "--no-default-browser-check", "--disable-dev-shm-usage",
+        "about:blank",
         f"--remote-debugging-port={CDP_PORT}",
-        "--no-sandbox",
         "--disable-gpu",
         f"--user-data-dir=/tmp/cdp_forensic_{CDP_PORT}"
-    ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    ], stdout=subprocess.DEVNULL, stderr=None)
 
     audit_matrix = {}
     total_checks = 0
@@ -294,8 +306,8 @@ async def run_forensic_suite():
         for _ in range(40):
             try:
                 tabs = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=2).read())
-                if tabs:
-                    ws_url = tabs[0]["webSocketDebuggerUrl"]
+                if any(t["type"] == "page" for t in tabs):
+                    ws_url = next(t["webSocketDebuggerUrl"] for t in tabs if t["type"] == "page")
                     break
             except Exception:
                 await asyncio.sleep(0.2)

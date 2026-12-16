@@ -105,22 +105,23 @@ async def main():
     chrome_proc = subprocess.Popen([
         CHROME,
         "--headless=new",
+        "--no-first-run", "--no-default-browser-check", "--disable-dev-shm-usage",
+        "about:blank",
         f"--remote-debugging-port={CDP_PORT}",
-        "--no-first-run",
         "--user-data-dir=/tmp/chrome-resp-profile"
-    ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    ], stdout=subprocess.DEVNULL, stderr=None)
 
     try:
         tabs = None
         for _ in range(30):
             try:
                 tabs = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json").read())
-                if tabs:
+                if any(t["type"] == "page" for t in tabs):
                     break
             except Exception:
                 time.sleep(0.2)
         assert tabs, "FATAL: Chrome CDP did not open on 9223"
-        ws_url = tabs[0]["webSocketDebuggerUrl"]
+        ws_url = next(t["webSocketDebuggerUrl"] for t in tabs if t["type"] == "page")
 
         async with websockets.connect(ws_url) as ws:
             await ws.send(json.dumps({"id": 1, "method": "Page.enable"}))

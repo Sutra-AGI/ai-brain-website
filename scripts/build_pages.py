@@ -34,7 +34,7 @@ LOGO = '''<svg class="logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="tr
 
 NAV_ITEMS = [("/#memory", "Memory", None), ("/#how", "How it works", None), ("/#agents", "Agents", None), ("/#sdk", "SDK", None),
              ("/architecture", "Architecture", "architecture"), ("/docs", "Docs", "docs"), ("/about", "About", "about"),
-             ("/invest", "Invest", "invest")]
+             ("/invest", "Investors", "invest")]
 
 
 def nav(active):

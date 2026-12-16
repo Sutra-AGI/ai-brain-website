@@ -55,8 +55,50 @@ async def test_page_cdp(ws_url, page_url):
                     elif level == "warning":
                         warnings.append(f"Console Warning: {text}")
             except asyncio.TimeoutError:
-                break
+                if loaded:
+                    break
                 
+        if loaded:
+            checks = """
+            (() => {
+              const find = s => document.querySelector(s);
+              const p = location.pathname;
+              if (p === '/' || p === '/day.html') {
+                const assumed = find('#cSaving');
+                const result = find('#rCost');
+                if (result.textContent !== '$2,295') return 'Missing or incorrect estimate';
+                assumed.value = 0;
+                assumed.dispatchEvent(new Event('input'));
+                if (result.textContent !== '$0') return 'Calculator ignores savings input';
+                assumed.value = 50;
+                find('#cPrice').value = 6;
+                find('#cPrice').dispatchEvent(new Event('input'));
+                if (result.textContent !== '$4,590') return 'Calculator ignores token price';
+              }
+              if (p === '/invest.html' && find('#enquiryForm').hidden) return 'Enquiry form unavailable';
+              if (p === '/contact.html') {
+                const input = find('#cBody');
+                input.value = 'a'.repeat(4001);
+                input.dispatchEvent(new Event('input'));
+                if (find('#cCount').textContent !== '4001 / 4000') return 'Incorrect contact counter';
+                find('#contactForm').dispatchEvent(new Event('submit', {cancelable:true}));
+                if (input.value.length !== 4001 || input.getAttribute('aria-invalid') !== 'true')
+                  return 'Long messages must be retained and rejected';
+              }
+              if (find('#mobilePanel') && !find('#mobilePanel a:first-child[href$="#waitlist"]'))
+                return 'Waitlist link not first';
+              return document.querySelector('main') || document.querySelector('h1') ? 'ok' : 'Missing content';
+            })()
+            """
+            await ws.send(json.dumps({"id": 5, "method": "Runtime.evaluate",
+                                      "params": {"expression": checks, "returnByValue": True}}))
+            while True:
+                reply = json.loads(await asyncio.wait_for(ws.recv(), timeout=5))
+                if reply.get("id") == 5:
+                    result = reply["result"]["result"]
+                    if result.get("value") != "ok":
+                        errors.append(str(result))
+                    break
         if not loaded:
             errors.append("Page did not load")
         if errors:
@@ -77,11 +119,11 @@ async def main():
     chrome_proc = subprocess.Popen([
         CHROME,
         "--headless=new",
+        "--no-first-run", "--no-default-browser-check", "--disable-dev-shm-usage",
+        "about:blank",
         f"--remote-debugging-port={CDP_PORT}",
-        "--no-first-run",
-        "--no-default-browser-check",
         "--user-data-dir=/tmp/chrome-test-profile"
-    ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    ], stdout=subprocess.DEVNULL, stderr=None)
     
     # Wait for Chrome CDP port to become ready
     tabs = None
@@ -89,14 +131,14 @@ async def main():
         time.sleep(0.5)
         try:
             tabs = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json").read())
-            if tabs and len(tabs) > 0:
+            if tabs and any(t["type"] == "page" for t in tabs):
                 break
         except Exception:
             pass
     assert tabs and len(tabs) > 0, "FATAL: Chrome CDP did not start in time"
     
     try:
-        ws_url = tabs[0]["webSocketDebuggerUrl"]
+        ws_url = next(t["webSocketDebuggerUrl"] for t in tabs if t["type"] == "page")
         
         pages = [
             f"http://127.0.0.1:{PORT}/",

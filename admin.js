@@ -50,11 +50,29 @@
 
   const slotMsg = (cls, text) => { const m = $('#slotMsg'); if (!m) return; m.className = text ? `form-msg show ${cls}` : 'form-msg'; m.textContent = text; };
 
+  let loadId = 0;
   async function load() {
+    const id = ++loadId;
+    slotsData = null;
+    items = [];
+    $('#slotEditor').hidden = true;
+    $('#tableWrap').hidden = true;
+    $('#csvBtn').hidden = true;
+    $('#filter').hidden = true;
     $('#countLine').textContent = 'Loading…';
     slotMsg('', '');
-    const res = await fetch(`/api/admin?type=${type}`, { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
+    let res;
+    try {
+      res = await fetch(`/api/admin?type=${type}`, { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
+    } catch {
+      if (id === loadId) {
+        $('#countLine').textContent = 'Data unavailable. Reload to retry.';
+        loginMsg('err', 'Network error. Please retry.');
+      }
+      return;
+    }
     const body = await res.json().catch(() => ({}));
+    if (id !== loadId) return;
     if (res.status === 401) { logout('Wrong token.'); return; }
     if (type === 'slots' && body.error === 'ledger_uninitialized') {
       slotsData = { uninitialized: true };
@@ -131,6 +149,7 @@
       if (resetZero) inp.value = '0';
     });
     slotMsg('', 'Saving verified slot counts…');
+    const id = loadId;
     const res = await fetch('/api/admin', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
@@ -139,6 +158,7 @@
     });
     const body = await res.json().catch(() => ({}));
     if (res.status === 401) { logout('Wrong token.'); return; }
+    if (id !== loadId) return;
     if (!res.ok || !body.ok) { slotMsg('err', body.error || 'Could not update slot ledger.'); return; }
     slotsData = body;
     renderSlots();
@@ -200,6 +220,8 @@
   }
 
   function logout(message) {
+    loadId++;
+    slotsData = null;
     token = ''; store.set(''); items = [];
     show(false);
     if (message) loginMsg('err', message);
