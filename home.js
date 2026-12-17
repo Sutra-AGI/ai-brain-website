@@ -500,30 +500,36 @@ console.log(res.output);` }
 
     function play(i, immediate = false) {
       const s = SCENES[i % SCENES.length];
+      const isHi = document.documentElement.lang === 'hi';
       timers.forEach(clearTimeout); timers = [];
-      q.textContent = ''; out.classList.remove('on'); out.innerHTML = '';
-      path.innerHTML = s.path.map((p, k) => (k ? '<span class="hop">→</span>' : '') + `<span class="node-chip">${p}</span>`).join('');
+      q.textContent = ''; out.classList.remove('on', 'pending');
+      path.innerHTML = s.path.map((p, k) => `<span class="hop-step">${k ? '<span class="hop">→</span>' : ''}<span class="node-chip">${p}</span></span>`).join('');
       const chips = $$('.node-chip', path), arrows = $$('.hop', path);
       if (immediate || reduceMotion) {
         q.textContent = s.q; chips.forEach(c => c.classList.add('on')); arrows.forEach(a => a.classList.add('on'));
         chips[s.hit].classList.add('hit'); out.innerHTML = `${s.out}<small>${s.meta}</small>`; out.classList.add('on');
-        lat.textContent = document.documentElement.lang === 'hi' ? 'उदाहरण' : 'demo'; hops.textContent = s.hops;
+        lat.textContent = isHi ? 'उदाहरण' : 'demo'; hops.textContent = s.hops;
         if (!reduceMotion) later(() => { if (onScreen && !document.hidden) play(i + 1); else { paused = true; nextScene = i + 1; } }, 4200);
         return;
       }
+      out.innerHTML = isHi
+        ? 'हाइपरग्राफ़ संदर्भ खोजा जा रहा है…<small>↳ मेमोरी नोड्स स्कैन हो रहे हैं…</small>'
+        : 'Retrieving associative hypergraph context…<small>↳ scanning memory nodes…</small>';
+      out.classList.add('pending');
       let t = 0;
-      [...s.q].forEach((ch, k) => later(() => { q.textContent += ch; }, (t = 180 + k * 18)));
-      t += 220;
+      [...s.q].forEach((ch, k) => later(() => { q.textContent += ch; }, (t = 120 + k * 12)));
+      t += 160;
       chips.forEach((c, k) => {
-        later(() => { if (arrows[k - 1]) arrows[k - 1].classList.add('on'); c.classList.add('on'); jiggle(); }, t + k * 240);
+        later(() => { if (arrows[k - 1]) arrows[k - 1].classList.add('on'); c.classList.add('on'); jiggle(); }, t + k * 160);
       });
-      t += chips.length * 240 + 160;
+      t += chips.length * 160 + 140;
       later(() => { chips[s.hit].classList.add('hit'); }, t);
       later(() => {
+        out.classList.remove('pending');
         out.innerHTML = `${s.out}<small>${s.meta}</small>`; out.classList.add('on');
-        lat.textContent = document.documentElement.lang === 'hi' ? 'उदाहरण' : 'demo'; hops.textContent = s.hops;
+        lat.textContent = isHi ? 'उदाहरण' : 'demo'; hops.textContent = s.hops;
         nodeCount += 1 + Math.floor(Math.random() * 3); nodes.textContent = nodeCount.toLocaleString('en-US');
-      }, t + 200);
+      }, t + 160);
       later(() => { if (onScreen && !document.hidden) play(i + 1); else { paused = true; nextScene = i + 1; } }, t + 4200);
     }
 
