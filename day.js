@@ -534,7 +534,7 @@
         return [`Here's what I remember:\n• ${memories.join('\n• ')}`, `↳ recalled ${memories.length} node${memories.length > 1 ? 's' : ''}`];
       }
       if (/persistent|memory work|how does.*memory/.test(t)) return ['Every exchange is embedded and written into a hypergraph as linked nodes — people, projects, decisions. At query time I traverse the graph to pull only what\'s relevant.', '↳ graph traversal · 3 hops'];
-      if (/cloud|scale|google|gcp/.test(t)) return ['Requests hit a serverless Cloud Run gateway, cognition runs on Vertex AI, and the graph is persisted across Firestore, BigQuery and GCS.', null];
+      if (/claude|anthropic|mcp|cloud|scale/.test(t)) return ['AI Brain connects directly to Anthropic\'s first-party Claude API (api.anthropic.com) via Model Context Protocol (MCP) and Prompt Caching, routing through cloud-agnostic stateless containers and C++20 hypergraph storage with zero cloud vendor lock-in.', null];
       if (/agent/.test(t) && t.includes('?')) return ['Five specialists — research, coding, strategy, knowledge and automation — all sharing one memory graph.', null];
       if (/^(hi|hello|hey|namaste)\b/.test(t)) return ['Hi! Tell me something about yourself, then ask me what I remember.', null];
       const fact = text.trim().replace(/[.!]+$/, '');

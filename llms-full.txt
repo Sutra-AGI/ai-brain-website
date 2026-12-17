@@ -29,7 +29,7 @@ AI Brain is in development. There is no public SDK, package or API yet. Packages
 - A persistent memory layer for LLM applications and agents, combining vector embeddings with a knowledge graph so context can be recalled across sessions.
 - Multi-hop (associative) recall across linked memories: conversations, ideas, projects and entities.
 - Specialised agents (research, coding, strategy, knowledge, automation) that share one memory graph.
-- Hybrid architecture: lightweight compiled C++20/systems traversal kernels paired with planned Google Cloud infrastructure (Cloud Run, Vertex AI, GKE, Cloud Storage) and GPU/TPU inference nodes.
+- Hybrid architecture: lightweight compiled C++20/systems traversal kernels integrating with planned Anthropic Claude Messages API (with Prompt Caching & MCP tools) paired with cloud-agnostic Kubernetes clusters and GPU inference nodes.
 
 ## Design targets (not yet benchmarked)
 - Recall latency target: under 15 ms (p99)

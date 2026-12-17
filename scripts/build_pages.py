@@ -243,23 +243,21 @@ ABOUT = hero("About", "Leadership &amp; company",
 ''' + CTA + "  </main>\n"
 
 # ---------------------------------------------------------------- ARCHITECTURE
-DEPLOY = '''<span class="t-c"># Reference sketch: GKE cluster + TPU v5e node pool.</span>
-<span class="t-c"># Check TPU quota and zone availability for your project before running.</span>
-gcloud container clusters create <span class="t-s">"aibrain-mesh"</span> \\
-  --region=<span class="t-s">"us-central1"</span> \\
-  --release-channel=regular \\
-  --workload-pool=<span class="t-s">"PROJECT_ID.svc.id.goog"</span> \\
-  --enable-shielded-nodes
+DEPLOY = '''<span class="t-c"># Reference sketch: cloud-agnostic Kubernetes + Anthropic MCP gateway.</span>
+<span class="t-c"># Connect Claude Messages API &amp; Prompt Caching on any CNCF cluster.</span>
+kubectl create namespace <span class="t-s">"aibrain-mesh"</span>
 
-gcloud container node-pools create <span class="t-s">"tpu-v5e"</span> \\
-  --cluster=<span class="t-s">"aibrain-mesh"</span> --region=<span class="t-s">"us-central1"</span> \\
-  --node-locations=<span class="t-s">"us-central1-a"</span> \\
-  --machine-type=<span class="t-s">"ct5lp-hightpu-4t"</span> --tpu-topology=<span class="t-s">"2x2"</span> \\
-  --num-nodes=1 --enable-autoscaling --min-nodes=0 --max-nodes=4'''
+helm upgrade --install ai-brain-mcp ./charts/aibrain-mesh \\
+  --namespace <span class="t-s">"aibrain-mesh"</span> \\
+  --set anthropic.enabled=true \\
+  --set anthropic.promptCaching=true \\
+  --set anthropic.apiBase=<span class="t-s">"https://api.anthropic.com"</span> \\
+  --set storage.snapshots=<span class="t-s">"s3-compatible"</span> \\
+  --set autoscaling.minReplicas=2 --set autoscaling.maxReplicas=16'''
 
 ARCH = hero("Architecture", "Infrastructure blueprint",
             'Cloud-native, <span class="serif">graph-native</span>.',
-            "A distributed hypergraph memory mesh, TPU/GPU compute and GKE container orchestration on Google Cloud — designed for sub-15ms recall at global scale.") + '''
+            "A distributed hypergraph memory mesh, Anthropic Claude Messages API &amp; MCP integration, and cloud-agnostic Kubernetes orchestration — designed for sub-15ms recall at global scale.") + '''
     <section class="page-section">
       <div class="wrap">
         <div class="sec-head">
@@ -271,9 +269,9 @@ ARCH = hero("Architecture", "Infrastructure blueprint",
         </div>
         <div class="flow reveal">
           <div><span class="mono">01 · CLIENT</span><strong>@aibrainstartup/sdk</strong><small>Preview Python / TS over gRPC &amp; REST</small></div>
-          <div><span class="mono">02 · GATEWAY</span><strong>Cloud Run</strong><small>Serverless API, auth, rate limits</small></div>
+          <div><span class="mono">02 · GATEWAY</span><strong>Stateless API / MCP</strong><small>Container edge, MCP bridge &amp; rate limits</small></div>
           <div><span class="mono">03 · ROUTER</span><strong>Hypergraph router</strong><small>Multi-hop traversal planner</small></div>
-          <div><span class="mono">04 · COGNITION</span><strong>Vertex AI · TPU</strong><small>Embeddings &amp; reasoning</small></div>
+          <div><span class="mono">04 · COGNITION</span><strong>Claude API · Caching</strong><small>Messages API, Prompt Caching &amp; embeddings</small></div>
           <div><span class="mono">05 · OUTPUT</span><strong>Context-complete answer</strong><small>Written back to memory</small></div>
         </div>
       </div>
@@ -286,28 +284,28 @@ ARCH = hero("Architecture", "Infrastructure blueprint",
             <span class="kicker reveal">Core layers</span>
             <h2 class="h2 reveal d1">Four layers, <span class="serif">one</span> system.</h2>
           </div>
-          <p class="lead reveal d2">Engineered on Google Cloud for low-latency memory retrieval, high availability and no context-window decay.</p>
+          <p class="lead reveal d2">Engineered for Anthropic Claude workflows with cloud-agnostic low-latency retrieval, high availability and no context-window decay.</p>
         </div>
         <div class="layers reveal">
           <div class="layer">
             <span class="idx">01</span>
-            <div><h3>Model reasoning</h3><div class="sub">TPU v5e &amp; GPU node pools</div></div>
-            <div class="layer-body"><p>Dedicated compute clusters running parallel JAX &amp; PyTorch workloads, multimodal inference and continuous agent reasoning loops.</p><div class="chips"><span class="chip">TPU v5e</span><span class="chip">multimodal inference</span><span class="chip">sub-second reasoning</span></div></div>
+            <div><h3>Model reasoning</h3><div class="sub">Claude Messages API &amp; PyTorch</div></div>
+            <div class="layer-body"><p>Anthropic Claude Messages API with Prompt Caching and MCP tool orchestration, paired with PyTorch embedding clusters for continuous reasoning loops.</p><div class="chips"><span class="chip">Claude Messages API</span><span class="chip">Prompt Caching</span><span class="chip">PyTorch embeddings</span></div></div>
           </div>
           <div class="layer">
             <span class="idx">02</span>
-            <div><h3>Cognitive memory engine</h3><div class="sub">Cloud Storage + hypergraph DB</div></div>
-            <div class="layer-body"><p>A multi-hop associative hypergraph store on high-throughput GCS, built for sub-15ms traversals and lossless context persistence.</p><div class="chips"><span class="chip">GCS</span><span class="chip">associative graph</span><span class="chip">&lt;15ms target</span></div></div>
+            <div><h3>Cognitive memory engine</h3><div class="sub">NVMe Hypergraph + S3 snapshots</div></div>
+            <div class="layer-body"><p>A multi-hop associative hypergraph store on NVMe write-ahead logs with S3-compatible object snapshots, built for sub-15ms traversals and lossless persistence.</p><div class="chips"><span class="chip">NVMe Hypergraph</span><span class="chip">S3 snapshots</span><span class="chip">&lt;15ms target</span></div></div>
           </div>
           <div class="layer">
             <span class="idx">03</span>
-            <div><h3>Autonomous agent runtime</h3><div class="sub">GKE Enterprise</div></div>
-            <div class="layer-body"><p>Isolated Kubernetes pods running 24/7 background agent workflows, with horizontal autoscaling and self-healing recovery.</p><div class="chips"><span class="chip">GKE</span><span class="chip">autoscaling</span><span class="chip">self-healing</span></div></div>
+            <div><h3>Autonomous agent runtime</h3><div class="sub">Cloud-agnostic Kubernetes</div></div>
+            <div class="layer-body"><p>Cloud-agnostic Kubernetes pods running 24/7 background agent workflows and MCP servers, with horizontal autoscaling and self-healing recovery.</p><div class="chips"><span class="chip">Kubernetes pods</span><span class="chip">MCP Server</span><span class="chip">autoscaling</span></div></div>
           </div>
           <div class="layer">
             <span class="idx">04</span>
-            <div><h3>Security &amp; zero-trust</h3><div class="sub">KMS · Cloud Armor · VPC-SC</div></div>
-            <div class="layer-body"><p>TLS 1.3 in transit, AES-256 at rest via Cloud KMS, Cloud Armor DDoS protection and VPC Service Controls isolation.</p><div class="chips"><span class="chip">Cloud KMS</span><span class="chip">Cloud Armor</span><span class="chip">VPC controls</span></div></div>
+            <div><h3>Security &amp; zero-trust</h3><div class="sub">TLS 1.3 · KMS · VPC isolation</div></div>
+            <div class="layer-body"><p>TLS 1.3 in transit, AES-256 at rest via KMS envelope keys, L7 edge rate limiting and isolated VPC network boundaries.</p><div class="chips"><span class="chip">AES-256 KMS</span><span class="chip">TLS 1.3</span><span class="chip">VPC isolation</span></div></div>
           </div>
         </div>
       </div>
@@ -321,7 +319,7 @@ ARCH = hero("Architecture", "Infrastructure blueprint",
           <div class="stat"><div class="stat-val"><span data-count="15">15</span><small>ms</small></div><div class="stat-label">Memory recall latency<span class="mono">p99 traversal</span></div></div>
           <div class="stat"><div class="stat-val"><span data-count="91">91</span><small>%</small></div><div class="stat-label">Token burn reduction<span class="mono">vs full re-send</span></div></div>
           <div class="stat"><div class="stat-val">0<small>%</small></div><div class="stat-label">Context window decay<span class="mono">persistent graph</span></div></div>
-          <div class="stat"><div class="stat-val">99.99<small>%</small></div><div class="stat-label">Availability goal<span class="mono">multi-region GKE</span></div></div>
+          <div class="stat"><div class="stat-val">99.99<small>%</small></div><div class="stat-label">Availability goal<span class="mono">multi-region cluster</span></div></div>
         </div>
       </div>
     </section>
@@ -331,10 +329,10 @@ ARCH = hero("Architecture", "Infrastructure blueprint",
         <div>
           <span class="kicker reveal">Infrastructure as code</span>
           <h2 class="h2 reveal d1">Reference <span class="serif">deployment</span>.</h2>
-          <p class="lead reveal d2">A starting sketch for a self-hosted AI Brain cluster on Google Cloud (not a turnkey installer). Enterprise customers will get a tailored blueprint.</p>
+          <p class="lead reveal d2">A starting sketch for a self-hosted, cloud-agnostic AI Brain cluster (not a turnkey installer). Enterprise customers will get a tailored blueprint.</p>
           <p class="reveal d3" style="margin-top:28px"><a href="contact" class="btn btn-ghost">Ask about self-hosting <span class="arrow">→</span></a></p>
         </div>
-        ''' + code_block("deployCode", "deploy_cluster.sh — reference sketch", DEPLOY, "GCP") + '''
+        ''' + code_block("deployCode", "deploy_cluster.sh — reference sketch", DEPLOY, "K8s") + '''
       </div>
     </section>
 ''' + CTA + "  </main>\n"
@@ -361,7 +359,7 @@ memory_node = brain.remember(
     agent_id=<span class="t-s">"executive_agent_01"</span>,
     context={
         <span class="t-s">"user_intent"</span>: <span class="t-s">"Deploy agent swarm"</span>,
-        <span class="t-s">"tech_stack"</span>: [<span class="t-s">"Google Cloud"</span>, <span class="t-s">"Gemini"</span>],
+        <span class="t-s">"tech_stack"</span>: [<span class="t-s">"Anthropic Claude"</span>, <span class="t-s">"MCP"</span>],
         <span class="t-s">"rule"</span>: <span class="t-s">"Zero context decay across sessions"</span>,
     },
     reasoning_weight=0.98,
@@ -703,7 +701,7 @@ COMPARE = hero("Compare", "Architectural Comparison · Honest Tradeoffs",
                 <td>Graph + embedding hybrid query</td>
                 <td>Tool-call round trips add LLM inference latency</td>
                 <td>Batch/pipeline ingestion latency</td>
-                <td class="cmp-hi">Compiled C++20/systems traversal kernels (&lt;15ms design target) + GCP Cloud plane</td>
+                <td class="cmp-hi">Compiled C++20/systems traversal kernels (&lt;15ms design target) + Anthropic Claude &amp; MCP plane</td>
               </tr>
               <tr>
                 <th>DPDP / Deterministic Erasure</th>
@@ -712,7 +710,7 @@ COMPARE = hero("Compare", "Architectural Comparison · Honest Tradeoffs",
                 <td>Graph node/edge tombstone or deletion</td>
                 <td>Delete archival blocks via storage engine</td>
                 <td>Graph + vector cleanup pipeline</td>
-                <td class="cmp-hi">Tenant-partitioned graph subtrees + Cloud KMS &amp; VPC-SC controls (planned)</td>
+                <td class="cmp-hi">Tenant-partitioned graph subtrees + HSM/KMS envelope encryption &amp; VPC isolation (planned)</td>
               </tr>
               <tr>
                 <th>Public Availability</th>
@@ -838,7 +836,7 @@ BENCHMARKS = hero("Benchmarks", "Evaluation Protocol · Transparent Status",
         </div>
         <div class="grid-3">
           <article class="card reveal"><span class="eyebrow-mono">Traversal Plane</span><h3>Compiled systems kernel</h3><p>Low-overhead C++20 graph traversal workers designed to avoid Python GIL bottlenecks on deep multi-hop neighborhood expansion.</p></article>
-          <article class="card reveal d1"><span class="eyebrow-mono">Cloud Plane</span><h3>Google Cloud Run · GKE · TPU</h3><p>Horizontal serverless routing via Cloud Run paired with Vertex AI cognition and GCS/hypergraph persistence (see <a href="/architecture" class="accent">architecture</a>).</p></article>
+          <article class="card reveal d1"><span class="eyebrow-mono">Cloud Plane</span><h3>Kubernetes · Claude API · MCP</h3><p>Cloud-agnostic container routing paired with Anthropic Messages API, Prompt Caching, and NVMe/S3 hypergraph persistence (see <a href="/architecture" class="accent">architecture</a>).</p></article>
           <article class="card reveal d2"><span class="eyebrow-mono">Reproducibility</span><h3>Machine-readable output</h3><p>All planned harness outputs conform to <a href="/benchmarks.json" class="accent">/benchmarks.json</a> with hardware specs, commit SHA, and nullable raw scores.</p></article>
         </div>
       </div>
@@ -897,7 +895,7 @@ ART_COSINE = article_hero(
         <h2>1. The Transitivity Blind Spot in Dense Vectors</h2>
         <p>Consider a real engineering workflow spanning three sessions over two weeks:</p>
         <ul>
-          <li><strong>Session 1 (Day 1):</strong> An architect specifies that tenant payment settlement logs must stay inside <code class="mono">asia-south1</code> for regulatory residency.</li>
+          <li><strong>Session 1 (Day 1):</strong> An architect specifies that tenant payment settlement logs must stay inside <code class="mono">in-mumbai-01</code> for regulatory residency.</li>
           <li><strong>Session 14 (Day 9):</strong> A service module <code class="mono">settlement_worker.py</code> is introduced to process async webhooks.</li>
           <li><strong>Session 42 (Day 14):</strong> A coding agent is asked: <em>“Where should we deploy the new async webhook worker?”</em></li>
         </ul>
@@ -913,7 +911,7 @@ ART_COSINE = article_hero(
         <h2>3. Associative N-ary Hypergraphs as the Retrieval Substrate</h2>
         <p>In AI Brain’s planned associative hypergraph model, an atomic memory is not an isolated chunk — it participates in typed <strong>hyperedges</strong> binding actors, intents, files, policies, and temporal validity together.</p>
         <div class="formula">Recall(Q) = ExpandEdges(ANN_Seeds(Q), depth=4, decay_guard=True) -> BoundedSubgraph(k)</div>
-        <p>When <code class="mono">recall()</code> seeds on <code class="mono">settlement_worker.py</code> via vector similarity, traversing typed edges over 2 to 4 hops surfaces the upstream <code class="mono">asia-south1</code> residency policy automatically — without scanning unrelated turns.</p>
+        <p>When <code class="mono">recall()</code> seeds on <code class="mono">settlement_worker.py</code> via vector similarity, traversing typed edges over 2 to 4 hops surfaces the upstream <code class="mono">in-mumbai-01</code> residency policy automatically — without scanning unrelated turns.</p>
 
         <h3>Related Engineering Resources</h3>
         <ul>
@@ -970,9 +968,9 @@ ART_DPDP = article_hero(
         <h2>2. Tenant-Partitioned Memory Graphs + Deterministic Tombstones</h2>
         <p>AI Brain’s planned architecture models privacy as a first-class graph boundary rather than an afterthought:</p>
         <ol>
-          <li><strong>Cryptographic Tenant Namespaces:</strong> Per-tenant envelope keys managed with Cloud KMS (AES-256 at rest) and TLS 1.3 in transit inside VPC Service Controls boundaries.</li>
+          <li><strong>Cryptographic Tenant Namespaces:</strong> Per-tenant HSM / KMS envelope keys (AES-256 at rest) and TLS 1.3 in transit inside isolated VPC network boundaries.</li>
           <li><strong>Scoped Node Ownership:</strong> Every episodic memory node carries explicit <code class="mono">tenant_id</code> and <code class="mono">subject_id</code> ownership so deletion cascades deterministically along owned hyperedges.</li>
-          <li><strong>Regional Residency Enforcement:</strong> Separating stateless compute gateways from regional graph storage planes (<code class="mono">asia-south1</code> Mumbai / Delhi) for regulated Indian fintech and enterprise deployments.</li>
+          <li><strong>Regional Residency Enforcement:</strong> Separating stateless compute gateways from regional graph storage planes (India residency regions: Mumbai / Delhi) for regulated Indian fintech and enterprise deployments.</li>
         </ol>
 
         <h2>3. Auditability for Enterprise &amp; Cross-Border Teams</h2>

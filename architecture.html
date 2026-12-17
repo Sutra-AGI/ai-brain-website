@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
   
   <title>Architecture — AI Brain</title>
-  <meta name="description" content="How AI Brain is designed: a hypergraph memory engine, agent runtime and security layers on Google Cloud.">
+  <meta name="description" content="How AI Brain is designed: an associative hypergraph memory engine with Anthropic Claude Messages API, Prompt Caching, MCP server, and cloud-agnostic Kubernetes runtimes.">
   <meta name="author" content="Bhoja Ram Choudhary">
   <meta name="robots" content="index, follow">
   
@@ -19,17 +19,17 @@
   <meta property="og:site_name" content="AI Brain">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Architecture — Cloud-Native Associative Hypergraph Engine | AI Brain">
-  <meta property="og:description" content="How AI Brain is designed: a hypergraph memory engine, agent runtime and security layers on Google Cloud.">
+  <meta property="og:description" content="How AI Brain is designed: an associative hypergraph memory engine with Anthropic Claude Messages API, Prompt Caching, MCP server, and cloud-agnostic Kubernetes runtimes.">
   <meta property="og:url" content="https://aibrainstartup.com/architecture">
   <meta property="og:image" content="https://aibrainstartup.com/og/architecture.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="AI Brain Architecture Blueprint — Cloud-native associative hypergraph memory mesh on Google Cloud">
+  <meta property="og:image:alt" content="AI Brain Architecture Blueprint — Cloud-agnostic associative hypergraph memory mesh for Anthropic Claude &amp; MCP">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Architecture — Cloud-Native Associative Hypergraph Engine | AI Brain">
-  <meta name="twitter:description" content="How AI Brain is designed: a hypergraph memory engine, agent runtime and security layers on Google Cloud.">
+  <meta name="twitter:description" content="How AI Brain is designed: an associative hypergraph memory engine with Anthropic Claude Messages API, Prompt Caching, MCP server, and cloud-agnostic Kubernetes runtimes.">
   <meta name="twitter:image" content="https://aibrainstartup.com/og/architecture.jpg">
-  <meta name="twitter:image:alt" content="AI Brain Architecture Blueprint — Cloud-native associative hypergraph memory mesh on Google Cloud">
+  <meta name="twitter:image:alt" content="AI Brain Architecture Blueprint — Cloud-agnostic associative hypergraph memory mesh for Anthropic Claude &amp; MCP">
   <meta name="theme-color" content="#08090b">
 
 <!-- JSON-LD TechArticle, DefinedTermSet & Breadcrumb Schema -->
@@ -41,7 +41,7 @@
         "@type": "TechArticle",
         "@id": "https://aibrainstartup.com/architecture#techarticle",
         "headline": "Enterprise Cloud Infrastructure & Hypergraph Architecture",
-        "description": "Planned architecture: a hypergraph memory engine, Vertex AI and TPU compute, and GKE agent runtimes on Google Cloud.",
+        "description": "Planned architecture: an associative hypergraph memory engine, Anthropic Claude Messages API with Prompt Caching & MCP, and cloud-agnostic Kubernetes agent runtimes.",
         "isPartOf": {
           "@id": "https://aibrainstartup.com/#website"
         },
@@ -102,7 +102,7 @@
           {
             "@type": "DefinedTerm",
             "name": "Hybrid Graph Router",
-            "description": "A multi-hop traversal planner combining compiled C++20/systems memory kernels with Google Cloud Run gateways and Vertex AI TPU/GPU cognition compute (targeting sub-15ms p99 recall latency).",
+            "description": "A multi-hop traversal planner combining compiled C++20/systems memory kernels with stateless Kubernetes gateways, MCP bridges, and Anthropic Claude Messages API + Prompt Caching cognition (targeting sub-15ms p99 recall latency).",
             "inDefinedTermSet": "https://aibrainstartup.com/architecture#terms"
           }
         ]
@@ -136,8 +136,8 @@
   <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/instrument-serif-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/home.min.css?v=ce9983f4">
-  <link rel="stylesheet" href="/pages.min.css?v=ce9983f4">
+  <link rel="stylesheet" href="/home.min.css?v=df95c3e5">
+  <link rel="stylesheet" href="/pages.min.css?v=df95c3e5">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -193,7 +193,7 @@
         <div class="crumbs reveal"><a href="/">Home</a><span>/</span><span>Architecture</span></div>
         <span class="kicker reveal" style="margin-top:28px">Infrastructure blueprint</span>
         <h1 class="reveal d1">Cloud-native, <span class="serif">graph-native</span>.</h1>
-        <p class="lead reveal d2">A distributed hypergraph memory mesh, TPU/GPU compute and GKE container orchestration on Google Cloud — designed for sub-15ms recall at global scale.</p>
+        <p class="lead reveal d2">A distributed hypergraph memory mesh, Anthropic Claude Messages API &amp; MCP integration, and cloud-agnostic Kubernetes orchestration — designed for sub-15ms recall at global scale.</p>
         
       </div>
     </section>
@@ -209,9 +209,9 @@
         </div>
         <div class="flow reveal">
           <div><span class="mono">01 · CLIENT</span><strong>@aibrainstartup/sdk</strong><small>Preview Python / TS over gRPC &amp; REST</small></div>
-          <div><span class="mono">02 · GATEWAY</span><strong>Cloud Run</strong><small>Serverless API, auth, rate limits</small></div>
+          <div><span class="mono">02 · GATEWAY</span><strong>Stateless API / MCP</strong><small>Container edge, MCP bridge &amp; rate limits</small></div>
           <div><span class="mono">03 · ROUTER</span><strong>Hypergraph router</strong><small>Multi-hop traversal planner</small></div>
-          <div><span class="mono">04 · COGNITION</span><strong>Vertex AI · TPU</strong><small>Embeddings &amp; reasoning</small></div>
+          <div><span class="mono">04 · COGNITION</span><strong>Claude API · Caching</strong><small>Messages API, Prompt Caching &amp; embeddings</small></div>
           <div><span class="mono">05 · OUTPUT</span><strong>Context-complete answer</strong><small>Written back to memory</small></div>
         </div>
       </div>
@@ -224,28 +224,28 @@
             <span class="kicker reveal">Core layers</span>
             <h2 class="h2 reveal d1">Four layers, <span class="serif">one</span> system.</h2>
           </div>
-          <p class="lead reveal d2">Engineered on Google Cloud for low-latency memory retrieval, high availability and no context-window decay.</p>
+          <p class="lead reveal d2">Engineered for Anthropic Claude workflows with cloud-agnostic low-latency retrieval, high availability and no context-window decay.</p>
         </div>
         <div class="layers reveal">
           <div class="layer">
             <span class="idx">01</span>
-            <div><h3>Model reasoning</h3><div class="sub">TPU v5e &amp; GPU node pools</div></div>
-            <div class="layer-body"><p>Dedicated compute clusters running parallel JAX &amp; PyTorch workloads, multimodal inference and continuous agent reasoning loops.</p><div class="chips"><span class="chip">TPU v5e</span><span class="chip">multimodal inference</span><span class="chip">sub-second reasoning</span></div></div>
+            <div><h3>Model reasoning</h3><div class="sub">Claude Messages API &amp; PyTorch</div></div>
+            <div class="layer-body"><p>Anthropic Claude Messages API with Prompt Caching and MCP tool orchestration, paired with PyTorch embedding clusters for continuous reasoning loops.</p><div class="chips"><span class="chip">Claude Messages API</span><span class="chip">Prompt Caching</span><span class="chip">PyTorch embeddings</span></div></div>
           </div>
           <div class="layer">
             <span class="idx">02</span>
-            <div><h3>Cognitive memory engine</h3><div class="sub">Cloud Storage + hypergraph DB</div></div>
-            <div class="layer-body"><p>A multi-hop associative hypergraph store on high-throughput GCS, built for sub-15ms traversals and lossless context persistence.</p><div class="chips"><span class="chip">GCS</span><span class="chip">associative graph</span><span class="chip">&lt;15ms target</span></div></div>
+            <div><h3>Cognitive memory engine</h3><div class="sub">NVMe Hypergraph + S3 snapshots</div></div>
+            <div class="layer-body"><p>A multi-hop associative hypergraph store on NVMe write-ahead logs with S3-compatible object snapshots, built for sub-15ms traversals and lossless persistence.</p><div class="chips"><span class="chip">NVMe Hypergraph</span><span class="chip">S3 snapshots</span><span class="chip">&lt;15ms target</span></div></div>
           </div>
           <div class="layer">
             <span class="idx">03</span>
-            <div><h3>Autonomous agent runtime</h3><div class="sub">GKE Enterprise</div></div>
-            <div class="layer-body"><p>Isolated Kubernetes pods running 24/7 background agent workflows, with horizontal autoscaling and self-healing recovery.</p><div class="chips"><span class="chip">GKE</span><span class="chip">autoscaling</span><span class="chip">self-healing</span></div></div>
+            <div><h3>Autonomous agent runtime</h3><div class="sub">Cloud-agnostic Kubernetes</div></div>
+            <div class="layer-body"><p>Cloud-agnostic Kubernetes pods running 24/7 background agent workflows and MCP servers, with horizontal autoscaling and self-healing recovery.</p><div class="chips"><span class="chip">Kubernetes pods</span><span class="chip">MCP Server</span><span class="chip">autoscaling</span></div></div>
           </div>
           <div class="layer">
             <span class="idx">04</span>
-            <div><h3>Security &amp; zero-trust</h3><div class="sub">KMS · Cloud Armor · VPC-SC</div></div>
-            <div class="layer-body"><p>TLS 1.3 in transit, AES-256 at rest via Cloud KMS, Cloud Armor DDoS protection and VPC Service Controls isolation.</p><div class="chips"><span class="chip">Cloud KMS</span><span class="chip">Cloud Armor</span><span class="chip">VPC controls</span></div></div>
+            <div><h3>Security &amp; zero-trust</h3><div class="sub">TLS 1.3 · KMS · VPC isolation</div></div>
+            <div class="layer-body"><p>TLS 1.3 in transit, AES-256 at rest via KMS envelope keys, L7 edge rate limiting and isolated VPC network boundaries.</p><div class="chips"><span class="chip">AES-256 KMS</span><span class="chip">TLS 1.3</span><span class="chip">VPC isolation</span></div></div>
           </div>
         </div>
       </div>
@@ -259,7 +259,7 @@
           <div class="stat"><div class="stat-val"><span data-count="15">15</span><small>ms</small></div><div class="stat-label">Memory recall latency<span class="mono">p99 traversal</span></div></div>
           <div class="stat"><div class="stat-val"><span data-count="91">91</span><small>%</small></div><div class="stat-label">Token burn reduction<span class="mono">vs full re-send</span></div></div>
           <div class="stat"><div class="stat-val">0<small>%</small></div><div class="stat-label">Context window decay<span class="mono">persistent graph</span></div></div>
-          <div class="stat"><div class="stat-val">99.99<small>%</small></div><div class="stat-label">Availability goal<span class="mono">multi-region GKE</span></div></div>
+          <div class="stat"><div class="stat-val">99.99<small>%</small></div><div class="stat-label">Availability goal<span class="mono">multi-region cluster</span></div></div>
         </div>
       </div>
     </section>
@@ -269,25 +269,23 @@
         <div>
           <span class="kicker reveal">Infrastructure as code</span>
           <h2 class="h2 reveal d1">Reference <span class="serif">deployment</span>.</h2>
-          <p class="lead reveal d2">A starting sketch for a self-hosted AI Brain cluster on Google Cloud (not a turnkey installer). Enterprise customers will get a tailored blueprint.</p>
+          <p class="lead reveal d2">A starting sketch for a self-hosted, cloud-agnostic AI Brain cluster (not a turnkey installer). Enterprise customers will get a tailored blueprint.</p>
           <p class="reveal d3" style="margin-top:28px"><a href="/contact" class="btn btn-ghost">Ask about self-hosting <span class="arrow">→</span></a></p>
         </div>
         <div class="code reveal">
           <div class="term">
-            <div class="term-bar"><i></i><i></i><i></i><span style="margin-left:8px">deploy_cluster.sh — reference sketch</span><span class="tag tag-good">GCP</span><button class="copy-btn" type="button" data-copy="deployCode">copy</button></div>
-<pre id="deployCode" tabindex="0" aria-label="deploy_cluster.sh — reference sketch"><span class="t-c"># Reference sketch: GKE cluster + TPU v5e node pool.</span>
-<span class="t-c"># Check TPU quota and zone availability for your project before running.</span>
-gcloud container clusters create <span class="t-s">"aibrain-mesh"</span> \
-  --region=<span class="t-s">"us-central1"</span> \
-  --release-channel=regular \
-  --workload-pool=<span class="t-s">"PROJECT_ID.svc.id.goog"</span> \
-  --enable-shielded-nodes
+            <div class="term-bar"><i></i><i></i><i></i><span style="margin-left:8px">deploy_cluster.sh — reference sketch</span><span class="tag tag-good">K8s</span><button class="copy-btn" type="button" data-copy="deployCode">copy</button></div>
+<pre id="deployCode" tabindex="0" aria-label="deploy_cluster.sh — reference sketch"><span class="t-c"># Reference sketch: cloud-agnostic Kubernetes + Anthropic MCP gateway.</span>
+<span class="t-c"># Connect Claude Messages API &amp; Prompt Caching on any CNCF cluster.</span>
+kubectl create namespace <span class="t-s">"aibrain-mesh"</span>
 
-gcloud container node-pools create <span class="t-s">"tpu-v5e"</span> \
-  --cluster=<span class="t-s">"aibrain-mesh"</span> --region=<span class="t-s">"us-central1"</span> \
-  --node-locations=<span class="t-s">"us-central1-a"</span> \
-  --machine-type=<span class="t-s">"ct5lp-hightpu-4t"</span> --tpu-topology=<span class="t-s">"2x2"</span> \
-  --num-nodes=1 --enable-autoscaling --min-nodes=0 --max-nodes=4</pre>
+helm upgrade --install ai-brain-mcp ./charts/aibrain-mesh \
+  --namespace <span class="t-s">"aibrain-mesh"</span> \
+  --set anthropic.enabled=true \
+  --set anthropic.promptCaching=true \
+  --set anthropic.apiBase=<span class="t-s">"https://api.anthropic.com"</span> \
+  --set storage.snapshots=<span class="t-s">"s3-compatible"</span> \
+  --set autoscaling.minReplicas=2 --set autoscaling.maxReplicas=16</pre>
           </div>
         </div>
       </div>
@@ -325,6 +323,6 @@ gcloud container node-pools create <span class="t-s">"tpu-v5e"</span> \
   </footer>
 
   <script defer src="/_vercel/insights/script.js"></script>
-  <script src="/home.min.js?v=ce9983f4" defer></script>
+  <script src="/home.min.js?v=df95c3e5" defer></script>
 </body>
 </html>

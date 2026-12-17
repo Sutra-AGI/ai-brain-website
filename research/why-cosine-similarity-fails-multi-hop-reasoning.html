@@ -81,8 +81,8 @@
   <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/instrument-serif-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/home.min.css?v=ce9983f4">
-  <link rel="stylesheet" href="/pages.min.css?v=ce9983f4">
+  <link rel="stylesheet" href="/home.min.css?v=df95c3e5">
+  <link rel="stylesheet" href="/pages.min.css?v=df95c3e5">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -148,7 +148,7 @@
         <h2>1. The Transitivity Blind Spot in Dense Vectors</h2>
         <p>Consider a real engineering workflow spanning three sessions over two weeks:</p>
         <ul>
-          <li><strong>Session 1 (Day 1):</strong> An architect specifies that tenant payment settlement logs must stay inside <code class="mono">asia-south1</code> for regulatory residency.</li>
+          <li><strong>Session 1 (Day 1):</strong> An architect specifies that tenant payment settlement logs must stay inside <code class="mono">in-mumbai-01</code> for regulatory residency.</li>
           <li><strong>Session 14 (Day 9):</strong> A service module <code class="mono">settlement_worker.py</code> is introduced to process async webhooks.</li>
           <li><strong>Session 42 (Day 14):</strong> A coding agent is asked: <em>“Where should we deploy the new async webhook worker?”</em></li>
         </ul>
@@ -164,7 +164,7 @@
         <h2>3. Associative N-ary Hypergraphs as the Retrieval Substrate</h2>
         <p>In AI Brain’s planned associative hypergraph model, an atomic memory is not an isolated chunk — it participates in typed <strong>hyperedges</strong> binding actors, intents, files, policies, and temporal validity together.</p>
         <div class="formula">Recall(Q) = ExpandEdges(ANN_Seeds(Q), depth=4, decay_guard=True) -> BoundedSubgraph(k)</div>
-        <p>When <code class="mono">recall()</code> seeds on <code class="mono">settlement_worker.py</code> via vector similarity, traversing typed edges over 2 to 4 hops surfaces the upstream <code class="mono">asia-south1</code> residency policy automatically — without scanning unrelated turns.</p>
+        <p>When <code class="mono">recall()</code> seeds on <code class="mono">settlement_worker.py</code> via vector similarity, traversing typed edges over 2 to 4 hops surfaces the upstream <code class="mono">in-mumbai-01</code> residency policy automatically — without scanning unrelated turns.</p>
 
         <h3>Related Engineering Resources</h3>
         <ul>
@@ -222,6 +222,6 @@
   </footer>
 
   <script defer src="/_vercel/insights/script.js"></script>
-  <script src="/home.min.js?v=ce9983f4" defer></script>
+  <script src="/home.min.js?v=df95c3e5" defer></script>
 </body>
 </html>

@@ -40,6 +40,9 @@ It runs `scripts/minify.py` (`*.min.css` / `*.min.js` + `node --check`), updates
   - `/invest` tier names must remain **`Founding Angel`**, **`Syndicate Partner`**, **`Strategic Anchor`**, **`Sovereign Partner`**, linking directly to `/invest/wire?tier=15k|25k|50k|100k`.
   - Keep global `#themeBtn` Day/Night toggle (`[data-theme="day"]` light editorial mode, Night default for zero CLS impact).
   - Keep `hi.html` linking `href="/invest/terms"`, `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload` in `vercel.json`, and `X-Robots-Tag: noindex, nofollow` on `/day`, `/day.html`, `/admin`, `/404`, `/404.html`.
+- **Architecture & LLM Stack Positioning:**
+  - The site and specs target **Anthropic Claude-first (Messages API, Prompt Caching, MCP) + Cloud-agnostic infra** (compiled C++20/systems traversal kernels with cloud-agnostic Kubernetes/containers and GPU inference nodes). Do not reintroduce Google Cloud, Vertex AI, Gemini, TPU, BigQuery, Firestore, GCS, GKE, or JAX vendor lock-in.
+  - Keep Google Search Console verification (`8f3c9b2e4d1a705f6e2b8c4a91d37e50.txt`) and SEO/routing artifacts (`robots.txt`, `sitemap.xml`, `vercel.json`) intact.
 
 ## 5. Mandatory Verification Gate Before Completing Any Task
 Run these checks in order after final edits and fix any failure before committing or replying:

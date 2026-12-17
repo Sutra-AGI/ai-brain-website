@@ -43,8 +43,8 @@
   ],
   "plannedBaselineEnvironment": {
     "traversalPlane": "C++20 / systems memory kernel",
-    "cloudOrchestration": "Google Cloud Run + GKE + Vertex AI / TPU v5e",
-    "securityBoundary": "Cloud KMS AES-256 + TLS 1.3 + VPC Service Controls"
+    "cloudOrchestration": "Anthropic Claude API + MCP Server + Cloud-Agnostic Kubernetes",
+    "securityBoundary": "KMS Envelope AES-256 + TLS 1.3 + Isolated VPC"
   },
   "documentationUrl": "https://aibrainstartup.com/benchmarks"
 }

@@ -13,7 +13,7 @@ CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 CARDS = [
     ("hi.jpg", "हिन्दी · AI BRAIN", "AI एजेंट्स के लिए स्थायी मेमोरी लेयर", "वेक्टर एम्बेडिंग्स और नॉलेज ग्राफ़ का संगम — हर सेशन के पार निरंतर स्मृति।", "MSME UDYAM-RJ-05-0067280 · Early Access Waitlist"),
-    ("architecture.jpg", "ARCHITECTURE BLUEPRINT", "Cloud-Native, Graph-Native Engine", "Associative hypergraph mesh on Google Cloud Run, Vertex AI, TPU v5e & compiled traversal kernels (<15ms design target).", "aibrainstartup.com/architecture · Security & Zero-Trust"),
+    ("architecture.jpg", "ARCHITECTURE BLUEPRINT", "Cloud-Native, Graph-Native Engine", "Associative hypergraph mesh with Anthropic Claude API, MCP protocol & compiled traversal kernels (<15ms design target).", "aibrainstartup.com/architecture · Security & Zero-Trust"),
     ("docs.jpg", "DEVELOPER DOCS · API PREVIEW", "Hypergraph Memory & Swarm SDK", "Python & TypeScript preview interfaces (@aibrainstartup/sdk) plus planned REST endpoints: /v1/memory/remember, /recall & /swarm/sync.", "OpenAPI 3.1 Spec Available · Pre-release Waitlist Open"),
     ("about.jpg", "COMPANY & FOUNDER", "Built for Persistent Machine Cognition", "Founded by Bhoja Ram Choudhary under AI BRAIN STARTUPS — Govt. of India MSME registered enterprise in Rajasthan.", "UDYAM-RJ-05-0067280 · Est. 10 Oct 2025"),
     ("resume.jpg", "EXECUTIVE DOSSIER", "Bhoja Ram Choudhary — Founder & Chief Architect", "Creator of AI Brain's associative hypergraph memory architecture and multi-agent consensus systems.", "AI BRAIN STARTUPS · aibrainstartup.com/resume"),

@@ -324,8 +324,8 @@
 
     <div class="strip" aria-hidden="true">
       <div class="strip-track">
-        <span>Conversation memory</span><span>Hypergraph recall</span><span>Autonomous agents</span><span>SDK coming soon</span><span>Zero-trust security</span><span>Google Cloud native</span><span>Token cost reduction</span>
-        <span>Conversation memory</span><span>Hypergraph recall</span><span>Autonomous agents</span><span>SDK coming soon</span><span>Zero-trust security</span><span>Google Cloud native</span><span>Token cost reduction</span>
+        <span>Conversation memory</span><span>Hypergraph recall</span><span>Autonomous agents</span><span>SDK coming soon</span><span>Zero-trust security</span><span>Claude &amp; MCP native</span><span>Token cost reduction</span>
+        <span>Conversation memory</span><span>Hypergraph recall</span><span>Autonomous agents</span><span>SDK coming soon</span><span>Zero-trust security</span><span>Claude &amp; MCP native</span><span>Token cost reduction</span>
       </div>
     </div>
 
@@ -438,13 +438,13 @@
             <span class="kicker reveal">How it works</span>
             <h2 class="h2 reveal d1">From prompt to <span class="serif">permanent</span> memory.</h2>
           </div>
-          <p class="lead reveal d2">A cloud-native pipeline on Google Cloud — serverless at the edge, graph-native at the core.</p>
+          <p class="lead reveal d2">A cloud-agnostic memory pipeline built for Claude — stateless APIs at the edge, associative hypergraph at the core.</p>
         </div>
         <div class="steps">
           <div class="step reveal"><span class="mono">01 — CLIENT</span><h3>@aibrainstartup/sdk</h3><p>Preview Python &amp; TS SDK (coming soon).</p></div>
-          <div class="step reveal d1"><span class="mono">02 — COMPUTE</span><h3>Cloud Run gateway</h3><p>Serverless API layer that scales to zero.</p></div>
-          <div class="step reveal d2"><span class="mono">03 — COGNITION</span><h3>Vertex AI &amp; Gemini</h3><p>Context synthesis and embeddings.</p></div>
-          <div class="step reveal d3"><span class="mono">04 — PERSISTENCE</span><h3>Hypergraph store</h3><p>Firestore, BigQuery &amp; GCS graph index.</p></div>
+          <div class="step reveal d1"><span class="mono">02 — COMPUTE</span><h3>Stateless API gateway</h3><p>Edge routing &amp; MCP server bridge.</p></div>
+          <div class="step reveal d2"><span class="mono">03 — COGNITION</span><h3>Anthropic Claude &amp; MCP</h3><p>Messages API synthesis, Prompt Caching &amp; tool memory.</p></div>
+          <div class="step reveal d3"><span class="mono">04 — PERSISTENCE</span><h3>Hypergraph store</h3><p>NVMe graph WAL, vector index &amp; S3-compatible snapshots.</p></div>
         </div>
         <p class="reveal" style="margin-top:32px"><a href="/architecture" class="btn btn-ghost">Read the full architecture <span class="arrow">→</span></a></p>
       </div>
@@ -599,7 +599,7 @@ res = client.agents.run(
             <button type="button">I am Arjun and I build AI agents</button>
             <button type="button">What do you remember about me?</button>
             <button type="button">How does persistent memory work?</button>
-            <button type="button">How does it scale on Google Cloud?</button>
+            <button type="button">How does it work with Claude &amp; MCP?</button>
           </div>
           <form class="chat-form" id="chatForm">
             <label for="chatInput" class="sr-only">Message</label>
@@ -693,6 +693,6 @@ res = client.agents.run(
   </footer>
 
   <script defer src="/_vercel/insights/script.js"></script>
-  <script src="/home.min.js?v=ce9983f4" defer></script>
+  <script src="/home.min.js?v=df95c3e5" defer></script>
 </body>
 </html>

@@ -53,7 +53,7 @@
       <link>https://aibrainstartup.com/architecture</link>
       <guid isPermaLink="false">https://aibrainstartup.com/updates/architecture-blueprint-2026</guid>
       <pubDate>Sun, 01 Nov 2026 00:00:00 +0000</pubDate>
-      <description>Documented AI Brain's hybrid memory architecture pairing compiled C++20/systems traversal kernels with planned Google Cloud Run, Vertex AI, TPU v5e, GKE, and Cloud Storage layers targeting sub-15ms p99 recall.</description>
+      <description>Documented AI Brain's hybrid memory architecture pairing compiled C++20/systems traversal kernels with planned Anthropic Claude Messages API, Model Context Protocol (MCP), cloud-agnostic Kubernetes runtimes, and distributed graph storage layers targeting sub-15ms p99 recall.</description>
     </item>
 
 

@@ -153,7 +153,7 @@
             "additionalProperties": true,
             "example": {
               "user_intent": "Deploy agent swarm",
-              "tech_stack": ["Google Cloud", "Gemini"],
+              "tech_stack": ["Anthropic Claude", "MCP"],
               "rule": "Zero context decay across sessions"
             }
           },
